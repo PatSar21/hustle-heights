@@ -5,7 +5,10 @@
 import React from 'react';
 import { DCLogic } from '../../runtime/dc';
 import { cityOf, lootIdx, HPF, CAF, bossMax, LEDGER, bossCash, firstFloor, nextGap, lootPrice, BCD_OLD, BCD, INTEL_T, INTEL_CAP, BCD_SUM, intelNeed, money, num } from '../formulas';
-import { vibrate, mirrorSave, removeMirroredSave } from '../../platform/native';
+import { vibrate, mirrorSave, removeMirroredSave, isNative } from '../../platform/native';
+import { Capacitor } from '@capacitor/core';
+var STORE_NAME = Capacitor.getPlatform() === 'android' ? 'Google Play Store' : 'App Store'; // PORT
+import { initStore, storeAvailable, buy as buyIap, restore as restoreIap } from '../../platform/store';
 import { freshState, load as loadSave, save as writeSave, wipe as wipeSave } from '../save';
 
 var W = 130, H = 168, SC = 3;
@@ -496,6 +499,7 @@ class Component extends DCLogic {
     if (f > g.maxFloor) g.maxFloor = f;
   }
   componentDidMount() {
+    if (this.live) initStore({ deliver: (id, tx) => this.deliverIap(id, tx), prices: (p) => { this.iapPrices = p; } }); // PORT: real purchases
     var cv = this.canvasRef.current; if (!cv) return; var self0 = this;
     [['alley', 'art/px/bg-alley.png'], ['docks', 'art/docks.png'], ['casino', 'art/px/bg-casino.png'], ['rooftop', 'art/px/bg-rooftop.png'], ['mall', 'art/px/bg-mall.png'], ['diamond', 'art/px/bg-diamond.png'], ['bank', 'art/px/bg-bank.png'], ['museum', 'art/px/bg-museum.png'], ['exchange', 'art/px/bg-exchange.png'], ['airfield', 'art/px/bg-airfield.png'], ['penthouse', 'art/px/bg-penthouse.png'], ['spire', 'art/px/bg-spire.png']].forEach(function (p) { if (!BGIMG[p[0]]) { var im = new Image(); im.src = p[1]; BGIMG[p[0]] = im; } var im2 = BGIMG[p[0]]; if (!im2.complete) im2.addEventListener('load', function () { self0.gcache = {}; }); });
     TIERS.slice(16).forEach(function (k) { imgSpr(k); });
@@ -589,7 +593,7 @@ class Component extends DCLogic {
     } else {
       var best = alive[0]; alive.forEach(function (i) { if (g.nodes[i].hp > g.nodes[best].hp) best = i; });
       this.burst(g.nodes[best].x, g.nodes[best].y - 6, '#ffc23d', 14, 50);
-      this.hit(best, g.nodes[best].max * .45, false);
+      this.hit(best, g.nodes[best].max * .45 * (g.owned.gadget ? 3 : 1), false); /* PORT: 3× gadget perk also on Lockpick */
     }
   }
 
@@ -667,17 +671,57 @@ class Component extends DCLogic {
       else if (k === 'buy') { tone(988, 1319, .06, 'square', .2); tone(1319, 1319, .08, 'square', .18, .06); }
     } catch (e) {}
   }
-  confirmBuy() {
-    var g = this.g, S = g.sheet; if (!S) return; var it = S.it, txt = '';
-    if (it.grant) { S.done = true; S.text = it.grant(g, this); this.forceUpdate(); return; }
-    if (it.perks) { it.perks.forEach(function (p) { g.owned[p] = true; }); g.gems += it.bonus || 0; S.done = true; S.text = it.n + ' active forever' + (it.bonus ? ', +' + it.bonus + ' diamonds.' : '.'); this.forceUpdate(); return; }
-    if (it.founder) { g.owned.founder = true; g.gems += 3500; S.done = true; S.text = 'Welcome, Founder. +3,500 diamonds, boxes and all Founder perks.'; this.forceUpdate(); return; }
-    if (it.deal) { g.owned.deal = true; g.gems += 225; S.done = true; S.text = '+225 diamonds, 20 Street Boxes, 10 Vault Boxes.'; this.forceUpdate(); return; }
-    if (it.cost) { if (g.gems < it.cost) return; g.gems -= it.cost; txt = it.n + ' is in your Stash.'; if (it.outfit) { g.ownO[it.outfit] = 1; txt = it.n + ' is in your wardrobe. Equip it on any crew member.'; } if (it.id === 'i_ts') { var d = this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * this.cashMul() * 7200; g.cash += d; txt = '+' + money(d) + ' from two hours of crew work.'; } }
+  // PORT: purchases. grantItem() holds what the prototype's confirmBuy granted; real-money items
+  // now go through the App Store / Google Play (src/platform/store.ts) and are granted only after
+  // the store approves the payment.
+  grantItem(it) {
+    var g = this.g, txt = '';
+    if (it.grant) return it.grant(g, this);
+    if (it.perks) { it.perks.forEach(function (p) { g.owned[p] = true; }); g.gems += it.bonus || 0; return it.n + ' active forever' + (it.bonus ? ', +' + it.bonus + ' diamonds.' : '.'); }
+    if (it.founder) { g.owned.founder = true; g.gems += 3500; return 'Welcome, Founder. +3,500 diamonds, boxes and all Founder perks.'; }
+    if (it.deal) { g.owned.deal = true; g.gems += 225; return '+225 diamonds, 20 Street Boxes, 10 Vault Boxes.'; }
+    if (it.cost) { if (g.gems < it.cost) return ''; g.gems -= it.cost; txt = it.n + ' is in your Stash.'; if (it.outfit) { g.ownO[it.outfit] = 1; txt = it.n + ' is in your wardrobe. Equip it on any crew member.'; } if (it.id === 'i_ts') { var d = this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * this.cashMul() * 7200; g.cash += d; txt = '+' + money(d) + ' from two hours of crew work.'; } }
     else if (it.amt) { g.gems += it.amt; txt = '+' + num(it.amt) + ' diamonds added.'; }
     else if (it.id === 'starter') { g.gems += 1200; g.owned.starter = true; txt = '+1,200 diamonds, 5 Vault Boxes and the Lucky Sticker.'; }
     else if (it.kind === 'feat') { g.owned[it.id] = true; if (it.id === 'vip') g.gems += 100; txt = it.n + ' is active. ' + it.d; }
-    else { txt = it.n + ' is in your Stash.'; }
+    else { g.owned[it.id] = true; txt = it.n + ' is in your Stash.'; }
+    return txt;
+  }
+  isEur(it) { return !!(it.founder || it.deal || it.perks || it.grant || it.amt || /€/.test(it.price || '')); }
+  iapId(it) { return it.founder ? 'founder' : it.deal ? 'deal' : it.id; }
+  iapItem(id) {
+    if (id === 'founder') return { founder: true, n: 'Founders Bundle' };
+    if (id === 'deal') return { deal: true, n: "Lou's welcome deal" };
+    var lists = [PERKDEF, PBUNDLES, PACKS, MEGA, SHOP.gems, SHOP.features.map(function (f) { return Object.assign({ kind: 'feat' }, f); }), SHOP.bundles, [SHOP.featured]];
+    for (var i = 0; i < lists.length; i++) { var f = lists[i].find(function (x) { return x && x.id === id; }); if (f) return f; }
+    return null;
+  }
+  /** Called by the store when a payment is approved. Returns true once the item is granted. */
+  deliverIap(id, txid) {
+    var g = this.g, it = this.iapItem(id); if (!it) return false;
+    g.iapTx = g.iapTx || {}; if (txid && g.iapTx[txid]) return true;
+    var wasOwned = it.perks ? it.perks.every(function (p) { return g.owned[p]; }) : (it.founder ? g.owned.founder : it.deal ? g.owned.deal : (id === 'starter' || it.kind === 'feat') ? g.owned[id] : false);
+    var txt = wasOwned ? '' : this.grantItem(it);
+    if (txid) g.iapTx[txid] = 1;
+    this.trackSeen();
+    var S = g.sheet; if (S && S.wait === id) { S.wait = null; S.done = true; S.text = txt || (it.n + ' restored.'); }
+    this.forceUpdate(); return true;
+  }
+  confirmBuy() {
+    var g = this.g, S = g.sheet, self = this; if (!S || S.wait) return; var it = S.it;
+    if (this.isEur(it)) {
+      var id = this.iapId(it);
+      if (!storeAvailable()) { this.toast(isNative ? 'The store is not reachable right now. Try again later.' : 'Purchases work in the iOS and Android app.'); this.forceUpdate(); return; }
+      S.wait = id; this.forceUpdate();
+      buyIap(id).then(function (res) {
+        if (S.wait !== id) return; // delivered already
+        if (res === 'ok' || res === 'pending') { self.toast(res === 'pending' ? 'Waiting for approval. It arrives as soon as the store confirms.' : 'Payment done. Delivering…'); }
+        else { S.wait = null; if (res !== 'cancelled') self.toast('The purchase did not go through. Nothing was charged by us.'); }
+        self.forceUpdate();
+      });
+      return;
+    }
+    var txt = this.grantItem(it); if (!txt) return;
     S.done = true; S.text = txt; this.forceUpdate();
   }
   enterBoss(demo) {
@@ -889,7 +933,7 @@ class Component extends DCLogic {
     var isEur = !!(S && S.eur);
     if (S && !isEur && S.it && S.it.cost) v.sheetPrice = S.it.cost + ' ◆ · ≈ ' + eurOf(S.it.cost);
     if (isEur) {
-      v.sheetNote = 'Incl. VAT. Charged by the App Store. Never needed to finish the game.';
+      v.sheetNote = 'Incl. VAT. Charged by the ' + STORE_NAME + '. Never needed to finish the game.';
       if (!S.ok && !S.done) { v.sheetBtnBg = '#3a3047'; v.sheetBtnFg = '#9b93ab'; }
       var c0 = v.sheetConfirm; v.sheetConfirm = function () { if (!S.ok) { self.toast('Please tick the box first.'); self.forceUpdate(); return; } c0(); };
     }
@@ -1153,7 +1197,7 @@ class Component extends DCLogic {
       hallOn: !!g.hall, hallName: g.playerName || 'dockrat', hallTick: g.hall ? '✓' : '', hallBox: g.hall ? '#5be37a' : '#211c2b', hallBd: g.hall ? '#2c8a45' : '#3a3047',
       hallToggle: function () { g.hall = !g.hall; self.toast(g.hall ? 'You are in the Hall of Kings.' : 'Your name will be removed from the Hall of Kings.'); self.forceUpdate(); },
       ledgerType: function (e) { g.ledgerIn = String(e.target.value || '').toUpperCase(); self.forceUpdate(); },
-      ledgerTry: function () { var w = (g.ledgerIn || '').replace(/[^A-Z]/g, ''); if (w === 'RING') { g.owned.ring = true; g.gems += 3600; self.sfx('win'); self.toast('Lou nods. "The Harbor has a new king." +3,600 diamonds.'); } else { self.sfx('lose'); self.toast(w ? 'Lou shakes his head. Read the ledger again.' : 'Type the last word first.'); } self.forceUpdate(); },
+      ledgerTry: function () { var w = (g.ledgerIn || '').replace(/[^A-Z]/g, ''); if (w === 'RING' && g.owned.ring) { self.toast('The ring is already yours, King.'); } else if (w === 'RING' && g.bossLv <= 36) { /* PORT: only after The Kingpin, only once */ self.toast('Lou shakes his head. Finish the ledger first.'); } else if (w === 'RING') { g.owned.ring = true; g.gems += 3600; self.sfx('win'); self.toast('Lou nods. "The Harbor has a new king." +3,600 diamonds.'); } else { self.sfx('lose'); self.toast(w ? 'Lou shakes his head. Read the ledger again.' : 'Type the last word first.'); } self.forceUpdate(); },
       finPct: finPct.toFixed(1) + ' %', finW: finPct + '%', bossDone: bossDone,
       finCities: CITIES.map(function (C, i) { var fp = Math.max(0, Math.min(1, (g.maxFloor - C.f0 + 1) / (C.f1 - C.f0 + 1))), open = i === 0 || bossDone >= CITIES[i - 1].b; return { n: C.n, sub: 'Floors ' + C.f0 + '–' + C.f1 + ' · Bosses ' + (C.b - 11) + '–' + C.b, w: Math.round(fp * 100) + '%', pc: Math.round(fp * 100) + ' %', col: C.col, img: C.img, flt: open ? 'none' : 'grayscale(1) brightness(.35)', st: fp >= 1 ? 'DONE' : open ? 'NOW' : 'LOCKED', stc: fp >= 1 ? '#5be37a' : open ? C.col : '#6b6178' }; }),
       
@@ -1164,7 +1208,7 @@ class Component extends DCLogic {
       dotBench: tab !== 'fence' && (cryOk || RECIPES.some(function (r) { return recipeUnl(r, g) && !recipeMaxed(r, g) && recipeCost(r, crL(g, r.k)).every(function (c) { return (g.goods[c[0]] || 0) >= Math.ceil(c[1] * (1 - .05 * self.tl('c4'))); }); })),
       dotCrew: tab !== 'crew' && g.crewLv.some(function (lv, k) { return k < self.crewN() && g.favors >= Math.ceil(Math.pow(1.15, lv)); }),
       dotMore: tab !== 'more' && tab !== 'progress' && ((function () { for (var q = 1; q < g.bossLv; q++) if (!g.claimed[q]) return true; return false; })() || TREE.some(function (B) { return B.nodes.some(function (nd, row) { var lv = self.tl(nd[0]); return lv < nd[4] && (row === 0 || self.tl(B.nodes[row - 1][0]) > 0) && g.crystals >= self.treeCost(nd[3]); }); })),
-      goShop: function () { self.setTab('shop'); }, goStash: function () { self.setTab('stash'); }, goMore: function () { self.setTab('more'); },
+      goShop: function () { self.setTab('shop'); }, restoreBuys: function (e) { if (e) e.preventDefault(); if (!storeAvailable()) { self.toast('Restoring works in the iOS and Android app.'); self.forceUpdate(); return; } self.toast('Checking your purchases…'); self.forceUpdate(); restoreIap().then(function (r) { self.toast(r === 'ok' ? 'Purchases restored.' : 'Could not reach the store. Try again later.'); self.forceUpdate(); }); }, goStash: function () { self.setTab('stash'); }, goMore: function () { self.setTab('more'); },
       navStash: tab === 'stash' ? '#ffb43a' : '#9b93ab', navMore: tab === 'more' || tab === 'shop' || tab === 'stats' ? '#ffb43a' : '#9b93ab',
       isStash: tab === 'stash', isStats: tab === 'stats', isMore: tab === 'more', isShop: tab === 'shop',
       shopArt: iconURL('c_vault', 2), featIcon: iconURL('c_vault', 3), featLabel: own.starter ? 'OWNED' : '€2.99', featBg: own.starter ? '#5be37a' : '#ffb43a',
@@ -1174,11 +1218,11 @@ class Component extends DCLogic {
       hasToast: !!g.toast, toastText: g.toast || '',
       sheetOpen: stOpen, sheetAsk: stOpen && !S.done, sheetDone: stOpen && S.done, sheetDoneText: S && S.text || '',
       sheetCol: sit ? (sit.col || '#ffc23d') : '#ffc23d', sheetIcon: sit ? iconURL(sit.icon, 3) : '', sheetTitle: sit ? sit.n.toUpperCase() : '', sheetDesc: sit ? sit.d : '',
-      sheetVia: eur ? 'Paid via App Store' : 'Paid with diamonds · you have ' + num(g.gems),
+      sheetVia: eur ? 'Paid via ' + STORE_NAME : 'Paid with diamonds · you have ' + num(g.gems),
       sheetPrice: sit ? (eur ? sit.price : sit.cost + ' ◆') : '',
-      sheetBtn: eur ? 'PAY ' + (sit && sit.price) : gemsShort ? 'GET MORE DIAMONDS' : 'SPEND ' + (sit && sit.cost) + ' DIAMONDS',
+      sheetBtn: S && S.wait ? 'WAITING FOR THE STORE…' : eur ? 'PAY ' + ((self.iapPrices && sit && self.iapPrices[self.iapId(sit)]) || (sit && sit.price)) : gemsShort ? 'GET MORE DIAMONDS' : 'SPEND ' + (sit && sit.cost) + ' DIAMONDS',
       sheetBtnBg: eur ? '#f2e9d8' : gemsShort ? '#6fd3ff' : '#ffb43a', sheetBtnFg: '#0b0a12',
-      sheetNote: eur ? 'Confirm with Face ID. You can restore this on any device.' : 'Items go straight to your Stash.',
+      sheetNote: eur ? (isNative ? 'Confirm in the ' + STORE_NAME + '. You can restore permanent items on any device.' : 'Purchases work in the iOS and Android app.') : 'Items go straight to your Stash.',
       sheetConfirm: function () { if (gemsShort) { g.sheet = null; self.setTab('shop'); return; } self.confirmBuy(); },
       sheetClose: function () { g.sheet = null; self.forceUpdate(); }
     };

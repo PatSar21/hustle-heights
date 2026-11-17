@@ -2697,7 +2697,7 @@ export default function render(v: Vals) {
                     " ",
                     el("div", {style: {"display":"flex","justifyContent":"center","gap":"18px","marginTop":"6px"}}, [
                         " ",
-                        el("a", {"href": "#", style: {"fontSize":"19px"}}, [
+                        el("a", {"href": "#", "onClick": r(v, "restoreBuys"), style: {"fontSize":"19px"}}, [
                             "Restore purchases"
                           ]),
                         " ",
