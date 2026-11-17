@@ -4,7 +4,7 @@ import { el, txt, iff, each, comp, r, cat, css, type Vals } from '../../runtime/
 
 export default function render(v: Vals) {
   return [
-    el("div", {"data-screen-label": "Backstreet Boss", style: {"position":"relative","width":"390px","height":"844px","boxSizing":"border-box","background":"#0b0a12","color":"#f2e9d8","fontFamily":"'VT323', monospace","display":"flex","flexDirection":"column","overflow":"hidden"}}, [
+    el("div", {"data-screen-label": "Hustle Heights", style: {"position":"relative","width":"390px","height":"844px","boxSizing":"border-box","background":"#0b0a12","color":"#f2e9d8","fontFamily":"'VT323', monospace","display":"flex","flexDirection":"column","overflow":"hidden"}}, [
         " ",
         el("div", {style: {"visibility":"hidden","height":"34px","flex":"none","display":"flex","alignItems":"center","justifyContent":"space-between","padding":"0 24px","fontFamily":"'Press Start 2P', monospace","fontSize":"10px"}}, [
             " ",
@@ -1869,7 +1869,7 @@ export default function render(v: Vals) {
                           ]),
                         " ",
                         el("span", {style: {"fontSize":"22px","lineHeight":"1.1","color":"#f2e9d8","textWrap":"pretty"}}, [
-                            "Backstreet Boss has a real ending. 120 floors, 36 bosses, 3 cities, all in the game from day one."
+                            "Hustle Heights has a real ending. 120 floors, 36 bosses, 3 cities, all in the game from day one."
                           ]),
                         " ",
                         el("span", {style: {"fontSize":"20px","lineHeight":"1.1","color":"#d6cde3","textWrap":"pretty"}}, [
@@ -2128,7 +2128,7 @@ export default function render(v: Vals) {
                       ]),
                     " ",
                     el("span", {style: {"fontSize":"18px","color":"#6b6178","textAlign":"center","marginTop":"6px"}}, [
-                        "Signed in with Google · Backstreet Boss v0.4"
+                        "Signed in with Google · Hustle Heights v0.4"
                       ]),
                     " "
                   ]),
@@ -2918,12 +2918,11 @@ export default function render(v: Vals) {
             " ",
             el("button", {"type": "button", "onClick": r(v, "closeSplash"), "aria-label": "Tap to start", style: {"position":"absolute","inset":"0","zIndex":"60","padding":"0","border":"0","background":"#0b0a12","cursor":"pointer","display":"block"}}, [
                 " ",
-                el("img", {"src": "art/title.jpg", "alt": "", "aria-hidden": "true", style: {"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block","filter":"blur(6px) brightness(.45)","transform":"scale(1.08)"}}, []),
+                el("img", {"src": "art/title.jpg", "alt": "Hustle Heights: Street Boss", style: {"position":"absolute","left":"-15px","top":"56px","width":"420px","height":"auto","display":"block","maskImage":"linear-gradient(#000 80%, transparent)","WebkitMaskImage":"linear-gradient(#000 80%, transparent)"}}, []),
                 " ",
-                // the title art is 2:3, the canvas narrower: show it whole across (logo uncut), with the blurred copy behind
-                el("img", {"src": "art/title.jpg", "alt": "Backstreet Boss: Hustle Heights", style: {"position":"absolute","left":"50%","top":"34px","width":"440px","height":"660px","marginLeft":"-220px","display":"block","maskImage":"linear-gradient(transparent, #000 7%, #000 82%, transparent)","WebkitMaskImage":"linear-gradient(transparent, #000 7%, #000 82%, transparent)"}}, []),
+                el("span", {style: {"position":"absolute","left":"0","right":"0","top":"0","height":"96px","background":"linear-gradient(#0b0a12 56px, rgba(11,10,18,0))"}}, []),
                 " ",
-                el("span", {style: {"position":"absolute","left":"0","right":"0","bottom":"0","height":"220px","background":"linear-gradient(rgba(11,10,18,0), rgba(11,10,18,.92))"}}, []),
+                el("span", {style: {"position":"absolute","left":"0","right":"0","bottom":"0","height":"240px","background":"linear-gradient(rgba(11,10,18,0), #0b0a12 60%)"}}, []),
                 " ",
                 el("span", {style: {"position":"absolute","left":"50%","bottom":"74px","transform":"translateX(-50%)","padding":"10px 18px","background":"#ffb43a","border":"3px solid #000","boxShadow":"inset 0 -4px 0 #c47f12, 4px 4px 0 #000","fontFamily":"'Press Start 2P', monospace","fontSize":"12px","color":"#1a1205","whiteSpace":"nowrap"}}, [
                     "TAP TO START"
