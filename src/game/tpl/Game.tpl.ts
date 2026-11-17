@@ -4,7 +4,7 @@ import { el, txt, iff, each, comp, r, cat, css, type Vals } from '../../runtime/
 
 export default function render(v: Vals) {
   return [
-    el("div", {"data-screen-label": "Backstreet Boss", style: {"position":"relative","width":"390px","height":"844px","boxSizing":"border-box","background":"#0b0a12","color":"#f2e9d8","fontFamily":"'VT323', monospace","display":"flex","flexDirection":"column","overflow":"hidden"}}, [
+    el("div", {"data-screen-label": "Hustle Heights", style: {"position":"relative","width":"390px","height":"844px","boxSizing":"border-box","background":"#0b0a12","color":"#f2e9d8","fontFamily":"'VT323', monospace","display":"flex","flexDirection":"column","overflow":"hidden"}}, [
         " ",
         el("div", {style: {"visibility":"hidden","height":"34px","flex":"none","display":"flex","alignItems":"center","justifyContent":"space-between","padding":"0 24px","fontFamily":"'Press Start 2P', monospace","fontSize":"10px"}}, [
             " ",
@@ -1869,7 +1869,7 @@ export default function render(v: Vals) {
                           ]),
                         " ",
                         el("span", {style: {"fontSize":"22px","lineHeight":"1.1","color":"#f2e9d8","textWrap":"pretty"}}, [
-                            "Backstreet Boss has a real ending. 120 floors, 36 bosses, 3 cities, all in the game from day one."
+                            "Hustle Heights has a real ending. 120 floors, 36 bosses, 3 cities, all in the game from day one."
                           ]),
                         " ",
                         el("span", {style: {"fontSize":"20px","lineHeight":"1.1","color":"#d6cde3","textWrap":"pretty"}}, [
@@ -2128,7 +2128,7 @@ export default function render(v: Vals) {
                       ]),
                     " ",
                     el("span", {style: {"fontSize":"18px","color":"#6b6178","textAlign":"center","marginTop":"6px"}}, [
-                        "Signed in with Google · Backstreet Boss v0.4"
+                        "Signed in with Google · Hustle Heights v0.4"
                       ]),
                     " "
                   ]),
@@ -2921,7 +2921,17 @@ export default function render(v: Vals) {
                 el("img", {"src": "art/title.jpg", "alt": "", "aria-hidden": "true", style: {"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block","filter":"blur(6px) brightness(.45)","transform":"scale(1.08)"}}, []),
                 " ",
                 // the title art is 2:3, the canvas narrower: show it whole across (logo uncut), with the blurred copy behind
-                el("img", {"src": "art/title.jpg", "alt": "Backstreet Boss: Hustle Heights", style: {"position":"absolute","left":"50%","top":"34px","width":"440px","height":"660px","marginLeft":"-220px","display":"block","maskImage":"linear-gradient(transparent, #000 7%, #000 82%, transparent)","WebkitMaskImage":"linear-gradient(transparent, #000 7%, #000 82%, transparent)"}}, []),
+                el("img", {"src": "art/title.jpg", "alt": "", style: {"position":"absolute","left":"50%","top":"34px","width":"440px","height":"660px","marginLeft":"-220px","display":"block","maskImage":"linear-gradient(transparent, #000 7%, #000 82%, transparent)","WebkitMaskImage":"linear-gradient(transparent, #000 7%, #000 82%, transparent)"}}, []),
+                " ",
+                // PLACEHOLDER logo for the new name: covers the old name painted into title.jpg until new title art exists
+                el("span", {"role": "img", "aria-label": "Hustle Heights: Street Boss", style: {"position":"absolute","left":"18px","right":"18px","top":"146px","height":"176px","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center","gap":"14px","background":"linear-gradient(#1b1030, #0b0a12)","border":"4px solid #000","outline":"3px solid #ff3fc8","boxShadow":"0 0 18px rgba(255,63,200,.55), 6px 6px 0 #000"}}, [
+                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"27px","lineHeight":"1.15","textAlign":"center","color":"#ffb43a","textShadow":"3px 3px 0 #000, -1px -1px 0 #000"}}, [
+                        "HUSTLE", el("br", {}, []), "HEIGHTS"
+                      ]),
+                    el("span", {style: {"padding":"6px 12px","background":"#1a1205","border":"2px solid #000","boxShadow":"inset 0 -3px 0 #c47f12","fontFamily":"'Press Start 2P', monospace","fontSize":"12px","color":"#f2e9d8","letterSpacing":"2px"}}, [
+                        "STREET BOSS"
+                      ])
+                  ]),
                 " ",
                 el("span", {style: {"position":"absolute","left":"0","right":"0","bottom":"0","height":"220px","background":"linear-gradient(rgba(11,10,18,0), rgba(11,10,18,.92))"}}, []),
                 " ",

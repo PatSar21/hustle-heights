@@ -1,4 +1,4 @@
-# Hustle Heights (Arbeitstitel „Backstreet Boss: Hustle Heights“)
+# Hustle Heights: Street Boss (vorher Arbeitstitel „Backstreet Boss: Hustle Heights“)
 
 Idle-Heist-Spiel im Pixel-Look für iOS, Android und Web. Gebaut mit TypeScript, React, Vite und Capacitor.
 Grundlage ist die Design-Übergabe v0.4 (Prototyp `Game.dc.html`, Stand 17.11.2026).
