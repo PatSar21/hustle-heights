@@ -424,13 +424,13 @@ export default function render(v: Vals) {
                         " ",
                         each(v, "ups", "u", (v) => [
                             " ",
-                            el("button", {"type": "button", "onClick": r(v, "u.buy"), style: css(cat("height: 100%; min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 8px; text-align: left; font-family: 'VT323', monospace; cursor: pointer; background: ", r(v, "u.bg"), "; color: ", r(v, "u.fg"), "; border: 2px solid ", r(v, "u.bd"), "; box-shadow: ", r(v, "u.sh"), ";"))}, [
+                            el("button", {"type": "button", "onClick": r(v, "u.buy"), style: css(cat("height: 100%; min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 6px; text-align: left; font-family: 'VT323', monospace; cursor: pointer; background: ", r(v, "u.bg"), "; color: ", r(v, "u.fg"), "; border: 2px solid ", r(v, "u.bd"), "; box-shadow: ", r(v, "u.sh"), ";"))}, [
                                 " ",
-                                el("span", {style: {"display":"flex","alignItems":"center","gap":"5px","flexShrink":"0","lineHeight":"1","maxWidth":"100%"}}, [
+                                el("span", {style: {"display":"flex","alignItems":"center","gap":"4px","flexShrink":"0","lineHeight":"1","maxWidth":"100%"}}, [
                                     " ",
                                     el("img", {"src": r(v, "u.icon"), "alt": "", style: {"width":"16px","height":"16px","flex":"none","imageRendering":"pixelated"}}, []),
                                     " ",
-                                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"7px","lineHeight":"1.4","whiteSpace":"nowrap","overflow":"hidden","textOverflow":"clip"}}, [
+                                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"6.5px","lineHeight":"1.4","whiteSpace":"nowrap","overflow":"hidden","textOverflow":"clip"}}, [
                                         txt("", r(v, "u.name"), "")
                                       ]),
                                     " "
@@ -2918,11 +2918,11 @@ export default function render(v: Vals) {
             " ",
             el("button", {"type": "button", "onClick": r(v, "closeSplash"), "aria-label": "Tap to start", style: {"position":"absolute","inset":"0","zIndex":"60","padding":"0","border":"0","background":"#0b0a12","cursor":"pointer","display":"block"}}, [
                 " ",
-                el("img", {"src": "art/title.jpg", "alt": "Hustle Heights: Street Boss", style: {"position":"absolute","left":"0","top":"40px","width":"100%","height":"auto","display":"block","maskImage":"linear-gradient(#000 80%, transparent)","WebkitMaskImage":"linear-gradient(#000 80%, transparent)"}}, []),
+                el("img", {"src": "art/title.jpg", "alt": "Hustle Heights: Street Boss", style: {"position":"absolute","left":"-15px","top":"56px","width":"420px","height":"auto","display":"block","maskImage":"linear-gradient(#000 80%, transparent)","WebkitMaskImage":"linear-gradient(#000 80%, transparent)"}}, []),
                 " ",
-                el("span", {style: {"position":"absolute","left":"0","right":"0","top":"0","height":"80px","background":"linear-gradient(#0b0a12 40px, rgba(11,10,18,0))"}}, []),
+                el("span", {style: {"position":"absolute","left":"0","right":"0","top":"0","height":"96px","background":"linear-gradient(#0b0a12 56px, rgba(11,10,18,0))"}}, []),
                 " ",
-                el("span", {style: {"position":"absolute","left":"0","right":"0","bottom":"0","height":"300px","background":"linear-gradient(rgba(11,10,18,0), #0b0a12 55%)"}}, []),
+                el("span", {style: {"position":"absolute","left":"0","right":"0","bottom":"0","height":"240px","background":"linear-gradient(rgba(11,10,18,0), #0b0a12 60%)"}}, []),
                 " ",
                 el("span", {style: {"position":"absolute","left":"50%","bottom":"74px","transform":"translateX(-50%)","padding":"10px 18px","background":"#ffb43a","border":"3px solid #000","boxShadow":"inset 0 -4px 0 #c47f12, 4px 4px 0 #000","fontFamily":"'Press Start 2P', monospace","fontSize":"12px","color":"#1a1205","whiteSpace":"nowrap"}}, [
                     "TAP TO START"
