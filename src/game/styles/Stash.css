@@ -1,0 +1,7 @@
+/* from Stash.dc.html (design handoff v0.4) */
+body{margin:0}
+a{color:#ffb43a}a:hover{color:#ffd36a}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 2px #ff4d4d,4px 4px 0 #000}50%{box-shadow:0 0 0 2px #ff4d4d,0 0 20px 4px rgba(255,77,77,.55),4px 4px 0 #000}}
+.pulse{animation:pulse 1s steps(4) infinite}
+@keyframes pop{0%{transform:scale(.6);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s steps(5) both}

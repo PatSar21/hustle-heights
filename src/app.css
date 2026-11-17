@@ -1,0 +1,6 @@
+html, body { margin: 0; height: 100%; background: #0b0a12; overflow: hidden; overscroll-behavior: none; }
+body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+a { color: #ffb43a; }
+a:hover { color: #ffd36a; }
+#app { position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; transform-origin: 50% 50%; }
+#app > .sc-host { width: 100%; height: 100%; }
