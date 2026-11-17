@@ -48,17 +48,16 @@ Früher nur Schaufenster, jetzt im Spiel. Wo der Prototyp nichts Genaues sagt, s
 | Box Haul | Street Box ×10, Vault Box ×2 |
 | Boss Starter Pack | 1.200 Diamanten, 5 Vault Boxes, Lucky Sticker (+0,5 % Cash) |
 | Lou's Welcome Deal | 225 Diamanten, 20 Street Boxes, 10 Vault Boxes |
-| Founders Bundle | 3.500 Diamanten, 4 Gold Boxes, 250 Vault Boxes, 24 Std. offline, Gratis-Box 60 Sek. schneller, Brecheisen-, Gadget-Schaden und XP ×1,25, +2 Gadget-Ladungen, Aufladen ×1,1, +2 % doppelte Beute, Supply Drop jede Stunde (20 Diamanten, Street Box, Fake ID; höchstens 24 auf Vorrat), Founder's Firecracker |
+| Founders Bundle | 3.500 Diamanten, 4 Gold Boxes, 25 Vault Boxes (Angebot nannte 250, gekürzt, siehe unten), 24 Std. offline, Gratis-Box 60 Sek. schneller, Brecheisen-, Gadget-Schaden und XP ×1,25, +2 Gadget-Ladungen, Aufladen ×1,1, +2 % doppelte Beute, Supply Drop jede Stunde (20 Diamanten, Street Box, Fake ID; höchstens 24 auf Vorrat), Founder's Firecracker |
 
-Selbst festgelegt, bitte prüfen:
+Selbst festgelegt (von Patrick am 17.11.2026 freigegeben):
 - Founder's Firecracker: Wer als Founder den Firecracker von Hand zündet, bekommt 1 Min. doppeltes Tempo (Crew und Halten), höchstens alle 10 Min.
 - Die Zeile „Founder rank in the crew chat“ ist entfernt, weil es keinen Crew-Chat gibt.
-- „Founder stat page and badge“ und „Founder Lounge“ sind noch nicht gebaut (siehe unten).
-- 250 Vault Boxes sind sehr viel (25.000 Diamanten, 250 Burner Phones, 250 Rep Shards). So steht es im Angebot; über die Menge sollte das Design-Team noch einmal schauen.
+- „Founder stat page and badge“ / „Founder Lounge“: Founder-Karte oben auf der Stats-Seite (Abzeichen, Founder seit, erhaltene Supply Drops, gezündete Founder's Firecracker).
+- 25 statt 250 Vault Boxes: 250 wären 25.000 Diamanten, 250 Burner Phones und 250 Rep Shards gewesen. Mit 25 enthält das Bundle zusammen etwa 7.600 Diamanten Gegenwert (3.500 + 4 × 400 + 25 × 100) für €19,99, beim 100er-Paket (€0,99) entspricht das etwa €75.
 - Diamanten-Items im Shop (Fake ID ×3 usw.) kommen jetzt im Stash an.
 
 ## Noch nicht gebaut
-- Founder-Badge und Founder-Statistik auf der Stats-Seite
 - Bestenliste: feste Beispieldaten, Beitritt ohne Server
 - Hall of Kings: nur ein Häkchen, keine Liste
 - Ring-Code `HBR-…`: fest, nicht je Spieler
@@ -67,5 +66,4 @@ Selbst festgelegt, bitte prüfen:
 
 ## Folge für den Store
 Echtgeld-Angebote müssen liefern, was sie versprechen (Verbraucherrecht, Store-Richtlinien).
-Das gilt jetzt für alle Angebote bis auf den Founder-Badge auf der Stats-Seite. Den baue ich vor der
-Einreichung oder nehme die Zeile aus dem Angebot.
+Das gilt jetzt für alle Angebote.

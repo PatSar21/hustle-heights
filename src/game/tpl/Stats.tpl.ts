@@ -60,6 +60,27 @@ export default function render(v: Vals) {
         " ",
         el("div", {style: {"display":"flex","flexDirection":"column","gap":"18px","padding":"16px 14px","flex":"1"}}, [
             " ",
+            // PORT: Founder badge and stats (Founders Bundle), not in the handoff screens
+            iff(v, "founder", (v) => [
+                el("section", {"aria-label": "Founder", style: {"display":"flex","flexDirection":"column","background":"#1f1a0e","border":"2px solid #ffd36a","boxShadow":"4px 4px 0 #000"}}, [
+                    el("div", {style: {"display":"flex","alignItems":"center","gap":"10px","padding":"10px 12px","borderBottom":"2px solid #3a2f12"}}, [
+                        el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"9px","padding":"5px 7px","color":"#0b0a12","background":"#ffd36a","boxShadow":"2px 2px 0 #000"}}, ["★ FOUNDER"]),
+                        el("span", {style: {"fontSize":"20px","lineHeight":"1","color":"#e8d9b0"}}, ["Thanks for backing the game."])
+                      ]),
+                    el("div", {style: {"display":"flex","alignItems":"center","gap":"10px","padding":"8px 12px","borderBottom":"2px dashed #3a2f12"}}, [
+                        el("span", {style: {"fontSize":"22px","color":"#e8d9b0"}}, ["Founder since"]),
+                        el("span", {style: {"marginLeft":"auto","fontSize":"24px","color":"#ffd36a"}}, [txt("", r(v, "fSince"), "")])
+                      ]),
+                    el("div", {style: {"display":"flex","alignItems":"center","gap":"10px","padding":"8px 12px","borderBottom":"2px dashed #3a2f12"}}, [
+                        el("span", {style: {"fontSize":"22px","color":"#e8d9b0"}}, ["Supply drops received"]),
+                        el("span", {style: {"marginLeft":"auto","fontSize":"24px","color":"#ffd36a"}}, [txt("", r(v, "fDrops"), "")])
+                      ]),
+                    el("div", {style: {"display":"flex","alignItems":"center","gap":"10px","padding":"8px 12px","borderBottom":"2px dashed #3a2f12"}}, [
+                        el("span", {style: {"fontSize":"22px","color":"#e8d9b0"}}, ["Founder's Firecrackers lit"]),
+                        el("span", {style: {"marginLeft":"auto","fontSize":"24px","color":"#ffd36a"}}, [txt("", r(v, "fFast"), "")])
+                      ]),
+                  ])
+              ]),
             el("section", {style: {"display":"flex","flexDirection":"column","background":"#17141f","border":"2px solid #3a3047","boxShadow":"4px 4px 0 #000"}}, [
                 " ",
                 el("h2", {style: {"margin":"0","padding":"10px 12px 8px","fontFamily":"'Press Start 2P', monospace","fontSize":"10px","fontWeight":"400","color":"#5be37a","borderBottom":"2px solid #2a2433"}}, [

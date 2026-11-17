@@ -591,7 +591,7 @@ class Component extends DCLogic {
     if (G.ch < 1 || g.mode !== 'hustle' || g.banner) return;
     var alive = []; g.nodes.forEach(function (n, i) { if (n.hp > 0) alive.push(i); }); if (!alive.length) return;
     G.ch--; this.sfx('boom'); if (g.tut === 3) g.tut = 4;
-    if (byHand && G.id === 'fire' && g.owned.founder && !(g.fastCd > 0)) { g.fast = 60; g.fastCd = 600; this.toast("Founder's Firecracker: 2× speed for a minute."); } // PORT
+    if (byHand && G.id === 'fire' && g.owned.founder && !(g.fastCd > 0)) { g.fast = 60; g.fastCd = 600; g.fastN = (g.fastN || 0) + 1; this.toast("Founder's Firecracker: 2× speed for a minute."); } // PORT
     if (G.id === 'fire') {
       var c = g.nodes[alive[Math.floor(Math.random() * alive.length)]], cx = c.x, cy = c.y - 6, self = this;
       g.shake = .25; g.parts.push({ t: 'ring', x: cx, y: cy, r: 3, vr: 120, life: .22, max: .22, col: '#ffd36a' });
@@ -688,7 +688,7 @@ class Component extends DCLogic {
     if (it.grant) return it.grant(g, this);
     if (it.perks) { it.perks.forEach(function (p) { g.owned[p] = true; }); g.gems += it.bonus || 0; return it.n + ' active forever' + (it.bonus ? ', +' + it.bonus + ' diamonds.' : '.'); }
     var B = ensureBag(g);
-    if (it.founder) { g.owned.founder = true; g.gems += 3500; addBox(B, 'gold', 4); addBox(B, 'vault', 250); g.dropAt = Date.now(); return 'Welcome, Founder. +3,500 diamonds, 4 Gold Boxes, 250 Vault Boxes and all Founder perks.'; }
+    if (it.founder) { g.owned.founder = true; g.gems += 3500; addBox(B, 'gold', 4); addBox(B, 'vault', 25); g.dropAt = g.founderAt = Date.now(); return 'Welcome, Founder. +3,500 diamonds, 4 Gold Boxes, 25 Vault Boxes and all Founder perks.'; }
     if (it.deal) { g.owned.deal = true; g.gems += 225; addBox(B, 'street', 20); addBox(B, 'vault', 10); return '+225 diamonds, 20 Street Boxes, 10 Vault Boxes.'; }
     if (it.id === 'kit') { addItem(B, 'id', 5); addItem(B, 'phone', 5); addItem(B, 'charm', 3); return 'Fake ID ×5, Burner Phone ×5 and Lucky Charm ×3 are in your Stash.'; }
     if (it.id === 'haul') { addBox(B, 'street', 10); addBox(B, 'vault', 2); return '10 Street Boxes and 2 Vault Boxes are in your Stash.'; }
@@ -758,7 +758,7 @@ class Component extends DCLogic {
     }
     if (g.shake > 0) g.shake -= dt; if (g.freeCd > 0) g.freeCd = Math.max(0, g.freeCd - dt); if (g.bossCd > 0) g.bossCd = Math.max(0, g.bossCd - dt); if (!this.tr('c3')) { g.tipT -= dt; if (g.tipT <= 0) { g.tipT = 1800; var pool = TIERS.slice(0, lootIdx(g.maxFloor) + 2).filter(function (k) { return k !== g.tip; }); g.tip = pool[Math.floor(Math.random() * pool.length)]; this.toast('New Hot Tip: ' + INFO[g.tip].n + ' drops ×2.'); } } if (g.toastT > 0) { g.toastT -= dt; if (g.toastT <= 0) g.toast = null; } g.buff = Math.max(0, g.buff - dt);
     bagTick(g.bag, dt); if (g.fast > 0) g.fast = Math.max(0, g.fast - dt); if (g.fastCd > 0) g.fastCd = Math.max(0, g.fastCd - dt); // PORT: Stash timers, Founder's Firecracker
-    if (this.live && g.owned.founder) { g.dropT = (g.dropT || 0) - dt; if (g.dropT <= 0) { g.dropT = 5; var nd = supplyDrops(g, g.bag, Date.now()); if (nd) { this.toast('Supply drop' + (nd > 1 ? ' ×' + nd : '') + ': +' + 20 * nd + ' diamonds, ' + nd + ' Street Box' + (nd > 1 ? 'es' : '') + ', ' + nd + ' Fake ID.'); this.trackSeen(); } } }
+    if (this.live && g.owned.founder) { g.dropT = (g.dropT || 0) - dt; if (g.dropT <= 0) { g.dropT = 5; var nd = supplyDrops(g, g.bag, Date.now()); if (nd) { g.dropsGot = (g.dropsGot || 0) + nd; this.toast('Supply drop' + (nd > 1 ? ' ×' + nd : '') + ': +' + 20 * nd + ' diamonds, ' + nd + ' Street Box' + (nd > 1 ? 'es' : '') + ', ' + nd + ' Fake ID.'); this.trackSeen(); } } }
     g.gads.forEach(function (G) { var mx = self.gadMax(G.id); if (G.ch < mx) { G.rt += dt * (g.owned.founder ? 1.1 : 1); if (G.rt >= G.rec) { G.ch++; G.rt = 0; } } else G.rt = 0; });
     if (g.chal) { var CC = g.chal.c; g.chal.t += dt;
       if ((CC.floor && g.maxFloor >= CC.floor) || (CC.boss && g.bossLv - 1 >= CC.boss)) { this.endChal(true); return; }
@@ -993,7 +993,7 @@ class Component extends DCLogic {
     v.awayTipOn = !!A && !A.review && !A.info && tipLv > 0; v.awayTip = 'COLLECT + CROWBAR +' + tipLv;
     v.awaySpend = function () { var n = tipLv; v.awayCollect(); for (var i = 0; i < n; i++) { var c = Math.round(400 * Math.pow(1.25, g.tapLv)); if (g.cash < c) break; g.cash -= c; g.tapLv++; } self.toast('Collected and bought Crowbar +' + n + '.'); self.forceUpdate(); };
     var hm2 = function (s) { s = Math.floor(s); return Math.floor(s / 3600) + 'h ' + ('0' + Math.floor(s % 3600 / 60)).slice(-2) + 'm'; };
-    v.statsObj = { mps: v.incomeText ? v.incomeText.replace(' / sec', '') : '', gems: num(g.gems), comp: v.compText || '', bosses: (g.bossLv - 1) + ' / 36', bossPct: Math.round((g.bossLv - 1) / 36 * 100) + '%', floor: g.maxFloor + ' / 120', cred: v.presNow || ('+' + Math.round((g.cred || 0) * 1.5) + ' %'), crew: this.crewN() + ' / 5', play: hm2(g.t), away: g.away ? hm2(g.away.sec) : 'first visit' };
+    v.statsObj = { mps: v.incomeText ? v.incomeText.replace(' / sec', '') : '', gems: num(g.gems), comp: v.compText || '', bosses: (g.bossLv - 1) + ' / 36', bossPct: Math.round((g.bossLv - 1) / 36 * 100) + '%', floor: g.maxFloor + ' / 120', cred: v.presNow || ('+' + Math.round((g.cred || 0) * 1.5) + ' %'), crew: this.crewN() + ' / 5', play: hm2(g.t), away: g.away ? hm2(g.away.sec) : 'first visit', founder: !!g.owned.founder, fSince: g.founderAt ? new Date(g.founderAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—', fDrops: num(g.dropsGot || 0), fFast: num(g.fastN || 0) };
     v.isAlbum = this.state.tab === 'album';
     if (v.isAlbum || this.state.tab === 'more') {
       var tot = 0, got = 0, mkSet = function (n, col, list, bonus) { var have = list.filter(function (x) { return x.ok; }).length; tot += list.length; got += have; var full = have === list.length; g.albPaid = g.albPaid || {}; if (full && !g.albPaid[n]) { g.albPaid[n] = 1; var gem = { 'BACKSTREET LOOT': 100, 'UPTOWN LOOT': 250, 'SKYLINE LOOT': 500 }[n] || 0; g.gems += gem; self.toast(n + ' complete: ' + (gem ? '+' + gem + ' diamonds.' : 'gold frame unlocked.')); } return { n: n, col: col, have: have + ' / ' + list.length, rew: full ? '✓ ' + bonus : bonus, rcol: full ? '#5be37a' : '#6b6178', items: list.map(function (x) { return { n: x.ok ? x.n : '???', img: x.img, fit: x.fit, bd: x.ok ? col : '#211c2b', flt: x.ok ? 'none' : 'brightness(0) opacity(.35)' }; }) }; };
@@ -1166,7 +1166,7 @@ class Component extends DCLogic {
       perkPips: PERKDEF.map(function (p) { return { c: g.owned[p.id] ? '#ffd36a' : '#2a2533' }; }),
       perkRows2: PERKDEF.map(function (p) { var has = g.owned[p.id]; return { icon: iconURL(p.icon, 3), x: p.x, n: p.n, d: p.d, label: has ? 'OWNED' : p.price, bg: has ? '#1a2a1f' : '#ff4d4d', fg: has ? '#5be37a' : '#f2e9d8', go: function () { if (!has) self.openSheet({ perks: [p.id], n: p.n, d: p.d + ', forever.', price: p.price, icon: p.icon, col: '#ff4d4d' }); } }; }),
       founderShow: !!g.founderShow, founderOpen: function () { g.founderShow = true; self.forceUpdate(); }, founderClose: function () { g.founderShow = false; self.forceUpdate(); },
-      fBoxes: [{ icon: iconURL('c_g5', 2), n: '3,500 diamonds' }, { icon: iconURL('gold', 3), n: '4 Gold Boxes' }, { icon: iconURL('safe', 3), n: '250 Vault Boxes' }],
+      fBoxes: [{ icon: iconURL('c_g5', 2), n: '3,500 diamonds' }, { icon: iconURL('gold', 3), n: '4 Gold Boxes' }, { icon: iconURL('safe', 3), n: '25 Vault Boxes' }],
       fBig: [{ icon: iconURL('fire', 3), n: "FOUNDER'S FIRECRACKER", d: '2× game speed for a minute when you light it.' }, { icon: iconURL('case', 3), n: 'SUPPLY DROPS', d: 'Diamonds, crates and boosts every hour.' }, { icon: iconURL('vip', 3), n: 'FOUNDER LOUNGE', d: 'Permanent stats for backing the game.' }],
       fRows: [{ icon: iconURL('glass', 2), n: 'Offline cap doubled to 24 hours' }, { icon: iconURL('crate', 2), n: 'Free box refills 60 s faster' }, { icon: iconURL('crowbar', 3), n: 'Crowbar, gadget damage and XP 1.25×' }, { icon: iconURL('fire', 2), n: '+2 gadget charges' }, { icon: iconURL('gear', 2), n: 'Gadget recharge 1.10×' }, { icon: iconURL('grab', 2), n: 'Laundering: +2% double-stack chance' }, { icon: iconURL('coin2', 2), n: 'Founder stat page and badge' }],
       fBtn: g.owned.founder ? 'FOUNDER' : PERKDEF.every(function (p) { return g.owned[p.id]; }) ? 'BUY · €19.99' : 'OWN ALL 5 PERKS FIRST', fBtnBg: g.owned.founder ? '#1a2a1f' : PERKDEF.every(function (p) { return g.owned[p.id]; }) ? '#ffd36a' : '#211c2b', fBtnFg: g.owned.founder ? '#5be37a' : PERKDEF.every(function (p) { return g.owned[p.id]; }) ? '#0b0a12' : '#9b93ab',
