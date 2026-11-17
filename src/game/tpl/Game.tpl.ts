@@ -2918,7 +2918,10 @@ export default function render(v: Vals) {
             " ",
             el("button", {"type": "button", "onClick": r(v, "closeSplash"), "aria-label": "Tap to start", style: {"position":"absolute","inset":"0","zIndex":"60","padding":"0","border":"0","background":"#0b0a12","cursor":"pointer","display":"block"}}, [
                 " ",
-                el("img", {"src": "art/title.jpg", "alt": "Backstreet Boss: Hustle Heights", style: {"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block"}}, []),
+                el("img", {"src": "art/title.jpg", "alt": "", "aria-hidden": "true", style: {"position":"absolute","inset":"0","width":"100%","height":"100%","objectFit":"cover","display":"block","filter":"blur(6px) brightness(.45)","transform":"scale(1.08)"}}, []),
+                " ",
+                // the title art is 2:3, the canvas narrower: show it whole across (logo uncut), with the blurred copy behind
+                el("img", {"src": "art/title.jpg", "alt": "Backstreet Boss: Hustle Heights", style: {"position":"absolute","left":"50%","top":"34px","width":"440px","height":"660px","marginLeft":"-220px","display":"block","maskImage":"linear-gradient(#000 82%, transparent)","WebkitMaskImage":"linear-gradient(#000 82%, transparent)"}}, []),
                 " ",
                 el("span", {style: {"position":"absolute","left":"0","right":"0","bottom":"0","height":"220px","background":"linear-gradient(rgba(11,10,18,0), rgba(11,10,18,.92))"}}, []),
                 " ",

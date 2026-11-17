@@ -11,6 +11,8 @@ const config: CapacitorConfig = {
   android: { backgroundColor: '#0b0a12' },
   plugins: {
     SplashScreen: { launchShowDuration: 0, backgroundColor: '#0b0a12' },
+    // light icons on the dark game; index.html has viewport-fit=cover
+    SystemBars: { style: 'DARK', initialViewportFitValueHint: 'cover' },
   },
 };
 
