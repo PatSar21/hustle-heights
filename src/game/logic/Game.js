@@ -4,21 +4,16 @@
 // @ts-nocheck
 import React from 'react';
 import { DCLogic } from '../../runtime/dc';
+import { cityOf, lootIdx, HPF, CAF, bossMax, LEDGER, bossCash, firstFloor, nextGap, lootPrice, BCD_OLD, BCD, INTEL_T, INTEL_CAP, BCD_SUM, intelNeed, money, num } from '../formulas';
+import { vibrate, mirrorSave, removeMirroredSave } from '../../platform/native';
+import { freshState, load as loadSave, save as writeSave, wipe as wipeSave } from '../save';
 
 var W = 130, H = 168, SC = 3;
 var TIERS = ['trash', 'box', 'news', 'register', 'fish', 'crate', 'barrel', 'tools', 'chips', 'slot', 'atm', 'cart', 'safe', 'art', 'gold', 'diamond', 'bag', 'perfume', 'sneakers', 'handbag', 'watch', 'jewelbox', 'rings', 'necklace', 'coinbag', 'deposit', 'bonds', 'drawer', 'vase', 'statue', 'painting', 'crown', 'briefcase', 'laptop', 'certs', 'card', 'server', 'pallet', 'wallet', 'goldpallet', 'luggage', 'champagne', 'engine', 'furcoat', 'chandelier', 'piano', 'platinum', 'pinkdiamond'];
-function cityOf(f) { return f <= 40 ? 0 : f <= 80 ? 1 : 2; }
 var RC_CITY = 0;
 function limg(k) { return TIERS.indexOf(k) >= 0 ? 'art/px/loot/' + k + '.png' : url(k, 2); }
 var BART = ['art/px/boss-01-tony.png', 'art/px/boss-02-grieco.png', 'art/px/boss-03-quinn.png', 'art/px/boss-04-rust.png', 'art/px/boss-sal.png', 'art/px/boss-06-twins.png', 'art/px/boss-07-luck.png', 'art/px/boss-08-ledger.png', 'art/px/boss-09-sid.png', 'art/px/boss-10-chairman.png', 'art/px/boss-11-nina.png', 'art/px/boss-12-mayor.png', 'art/px/boss-13-morty.png', 'art/px/boss-14-gloria.png', 'art/px/boss-15-dan.png', 'art/px/boss-16-jeweler.png', 'art/px/boss-17-boyd.png', 'art/px/boss-18-irene.png', 'art/px/boss-19-auditor.png', 'art/px/boss-20-viktor.png', 'art/px/boss-21-clay.png', 'art/px/boss-22-mona.png', 'art/px/boss-23-collector.png', 'art/px/boss-24-kane.png', 'art/px/boss-25-ben.png', 'art/px/boss-26-wolf.png', 'art/px/boss-27-broker.png', 'art/px/boss-28-petra.png', 'art/px/boss-29-jules.png', 'art/px/boss-30-baron.png', 'art/px/boss-31-paige.png', 'art/px/boss-32-heiress.png', 'art/px/boss-33-steel.png', 'art/px/boss-34-architect.png', 'art/px/boss-35-consigliere.png', 'art/px/boss-36-kingpin.png'];
-function lootIdx(f) { return cityOf(f) * 16 + Math.min(14, Math.floor(((f - 1) % 40) * 15 / 40)); }
-function HPF(f) { return Math.pow(1.12, f - 1) * Math.pow(3, cityOf(f)); }
-function CAF(f) { return Math.pow(1.11, f - 1) * Math.pow(2.7, cityOf(f)); }
-function bossMax(L) { var f = Math.ceil(L * 10 / 3); return L <= 3 ? [1500, 4000, 9000][L - 1] : Math.round(7200 * [1, .3, .1][cityOf(f)] * HPF(f)); }
-var LEDGER = 'MVRFTFOMKVNQTBRUDWAETGXJHISMKHUCKWAE';
 function ringCode() { var s = 0, id = 'player-0001'; for (var i = 0; i < id.length; i++) s = (s * 31 + id.charCodeAt(i)) >>> 0; var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', o = ''; for (var k = 0; k < 8; k++) { o += a[s % a.length]; s = Math.floor(s / a.length) + k * 7919; } return 'HBR-' + o.slice(0, 4) + '-' + o.slice(4); }
-function bossCash(L) { var f = Math.ceil(L * 10 / 3); return Math.round(4 * 0.9 * 40 * CAF(f) * 18 * (5 + Math.floor((f - 1) / 3))); }
-function firstFloor(j) { var c = Math.floor(j / 16), k = j % 16; return c * 40 + (k <= 1 ? 1 : Math.ceil((k - 1) * 40 / 15) + 1); }
 var INFO = {
   bag: { n: 'Shopping bag', c: '#e8dcc0' }, perfume: { n: 'Perfume', c: '#ff8fc4' }, sneakers: { n: 'Sneaker box', c: '#d94a3a' }, handbag: { n: 'Designer bag', c: '#8a5a2e' },
   watch: { n: 'Gold watch', c: '#ffc23d' }, jewelbox: { n: 'Jewel box', c: '#c43c4c' }, rings: { n: 'Ring tray', c: '#d9b382' }, necklace: { n: 'Necklace', c: '#6fd3ff' },
@@ -59,8 +54,6 @@ function crL(g, k) { return (g.cr && g.cr[k]) || 0; }
 function recipeCost(r, l) { var sh = Math.floor(l / 4), base = RC_CITY * 16, out = []; r.m.forEach(function (m) { var k = TIERS[base + Math.min(15, m[0] + sh)], a = Math.round(m[1] * Math.pow(1.3, l)), ex = out.find(function (o) { return o[0] === k; }); if (ex) ex[1] += a; else out.push([k, a]); }); return out; }
 function recipeUnl(r, g) { var top = 0; r.m.forEach(function (m) { top = Math.max(top, m[0]); }); var j = RC_CITY * 16 + top; return g.bossLv > 1 && RC_CITY > 0 || (g.goods[TIERS[j]] || 0) > 0 || firstFloor(j) <= g.maxFloor; }
 function recipeMaxed(r, g) { return r.max != null && crL(g, r.k) >= r.max; }
-function nextGap(mean) { return Math.min(2.2 * mean, Math.max(0.4 * mean, -Math.log(1 - Math.random()) * mean)); }
-function lootPrice(j) { return Math.max(1, Math.round(0.3 * 0.9 * 40 * CAF(firstFloor(j)))); }
 var DIST = [
   { id: 'alley', name: 'THE ALLEY', from: 1, to: 10, need: 0, acc: '#ffb43a', sw: '#2b2633' },
   { id: 'docks', name: 'THE DOCKS', from: 11, to: 20, need: 2, acc: '#e0b030', sw: '#3d3e46' },
@@ -135,10 +128,6 @@ var OUTFITS = {
   bomb: { n: 'BOMB SQUAD', s: 'Auto boom', ab: 'Lights a Firecracker every 40 s', p: { c: '#ff8a2b', C: '#b05a1a', h: '#ff8a2b', b: '#ffc23d', x: '#ffc23d', r: '#b05a1a' }, col: '#ff8a2b', boss: 9 }
 };
 var OORDER = ['street', 'track', 'lock', 'midas', 'hood', 'night', 'bomb'];
-var BCD_OLD = [5, 15, 60, 120, 240, 480, 720, 1440, 2880, 4320, 5760, 7200].concat(Array(12).fill(7920), Array(12).fill(10800));
-var BCD = BCD_OLD.map(function (m) { return Math.min(60, m); });
-var INTEL_T = 27600, INTEL_CAP = 216, BCD_SUM = BCD_OLD.reduce(function (a, b) { return a + b; }, 0);
-function intelNeed(L) { return L <= 1 ? 0 : Math.max(5, Math.round(INTEL_T * BCD_OLD[L - 2] / BCD_SUM)); }
 var SENSORS = [[121, 50], [121, 118], [9, 132]];
 function cdFmt(m) { return m < 60 ? m + ' min' : m < 1440 ? m / 60 + ' h' : (m / 1440).toFixed(1).replace('.0', '') + ' days'; }
 var BNAMES = ['LIL\' TONY', 'MAMA GRIECO', 'DOCK BOSS QUINN', 'CAPTAIN RUST', 'BIG SAL', 'THE TWINS', 'LADY LUCK', 'MR. LEDGER', 'SKYLINE SID', 'THE CHAIRMAN', 'NEON NINA', 'THE MAYOR', 'MALL COP MORTY', 'GLORIA GLITZ', 'DIAMOND DAN', 'THE JEWELER', 'BANKER BOYD', 'IRON IRENE', 'THE AUDITOR', 'VAULT VIKTOR', 'CURATOR CLAY', 'MADAME MONA', 'THE COLLECTOR', 'COMMISSIONER KANE', 'BULL MARKET BEN', 'THE WOLF', 'THE BROKER', 'PILOT PETRA', 'JET-SET JULES', 'BARON VON CASH', 'PENTHOUSE PAIGE', 'THE HEIRESS', 'SENATOR STEEL', 'THE ARCHITECT', 'THE CONSIGLIERE', 'THE KINGPIN'];
@@ -254,8 +243,6 @@ var SHOP = {
 
 function mk(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function money(n) { n = Math.floor(n); if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B'; if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M'; if (n >= 1e4) return '$' + (n / 1e3).toFixed(1) + 'K'; return '$' + n.toLocaleString('en-US'); }
-function num(n) { n = Math.floor(n); if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M'; if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K'; return n.toLocaleString('en-US'); }
 function disc(c, cx, cy, r, col) { c.fillStyle = col; for (var y = -r; y <= r; y++) { var w = Math.round(Math.sqrt(r * r - y * y)); c.fillRect(cx - w, cy + y, w * 2 + 1, 1); } }
 function oval(c, cx, cy, rx, ry, col) { c.fillStyle = col; for (var y = -ry; y <= ry; y++) { var w = Math.round(rx * Math.sqrt(1 - (y * y) / (ry * ry))); c.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1); } }
 function eob(x) { var n1 = 7.5625, d1 = 2.75; if (x < 1 / d1) return n1 * x * x; if (x < 2 / d1) return n1 * (x -= 1.5 / d1) * x + .75; if (x < 2.5 / d1) return n1 * (x -= 2.25 / d1) * x + .9375; return n1 * (x -= 2.625 / d1) * x + .984375; }
@@ -420,12 +407,16 @@ class Component extends DCLogic {
       ],
       rain: []
     };
+    // PORT: a real game starts fresh or from the save game. Showcase props (screen, district, ...)
+    // keep the prototype's demo state, which the screenshot tests use.
+    this.live = !props.screen && !props.district && !props.away && !props.tutorial && !props.challenge && !props.splash;
+    if (this.live) { Object.assign(g, freshState(), loadSave() || {}); this.state.splash = true; }
     for (var i = 0; i < 70; i++) g.rain.push({ x: Math.random() * W, y: Math.random() * H, s: 70 + Math.random() * 40 });
-    this.newFloor(g.floor, !!props.golden, true);
+    this.newFloor(g.floor, !!props.golden, !this.live);
     g.crew = CREW.map(function (c, k) { return { k: k, x: 30 + k * 22, y: 150, tgt: -1, cd: Math.random() * .5, sw: 0, walk: 0, dir: 1, side: k % 2 ? 1 : -1 }; });
     if (scr === 'boss') this.enterBoss(true);
     if (props.challenge) this.startChal(props.challenge, true);
-    var dd = DIST.find(function (x) { return x.id === d; }); if (dd && dd.need >= g.bossLv) { g.bossLv = dd.need + 1; g.maxFloor = Math.max(g.maxFloor, START[d]); }
+    var dd = !this.live && DIST.find(function (x) { return x.id === d; }); if (dd && dd.need >= g.bossLv) { g.bossLv = dd.need + 1; g.maxFloor = Math.max(g.maxFloor, START[d]); }
     g.crewSeen = this.crewN();
     this.syncSet(); this.onSet = () => { this.syncSet(); this.forceUpdate(); }; window.addEventListener('bbset', this.onSet);
     this.onUp = () => { this.g.hold = null; };
@@ -498,7 +489,7 @@ class Component extends DCLogic {
     if (this.props.away) { var cdKeep = this.g.bossCd; this.checkAway(this.props.away * 60); this.g.bossCd = cdKeep; if (this.g.away) { this.g.away.bossReady = false; this.g.away.bossLeft = cdKeep || 0; } }
     if (!live) return;
     if (last) this.checkAway((Date.now() - last) / 1000);
-    this.trackSeen(); this.seenT = setInterval(() => this.trackSeen(), 10000);
+    this.trackSeen(); this.seenT = setInterval(() => this.trackSeen(), 5000); this.onHide = () => this.trackSeen(); window.addEventListener('pagehide', this.onHide);
     this.onVis = () => { if (document.hidden) { this.trackSeen(); } else { var l = 0; try { l = +localStorage.getItem('bb_lastSeen') || 0; } catch (e) {} if (l) this.checkAway((Date.now() - l) / 1000); this.trackSeen(); } };
     document.addEventListener('visibilitychange', this.onVis);
   }
@@ -511,7 +502,7 @@ class Component extends DCLogic {
     g.away = { sec: sec, used: used, cap: cap, cash: cash, loot: loot, intel: Math.floor(used / 240), bossReady: cd0 > 0 && g.bossCd === 0, bossLeft: g.bossCd, done: false };
     this.forceUpdate();
   }
-  trackSeen() { try { localStorage.setItem('bb_lastSeen', String(Date.now())); } catch (e) {} }
+  trackSeen() { try { localStorage.setItem('bb_lastSeen', String(Date.now())); } catch (e) {} if (this.live && !this.wiped && writeSave(this.g, SAVE_KEYS)) mirrorSave(); } // PORT: also writes the save game
   componentWillUnmount() { if (this.onSet) window.removeEventListener('bbset', this.onSet); clearInterval(this.musT); clearInterval(this.seenT); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); clearInterval(this.raf); window.removeEventListener('pointerup', this.onUp); window.removeEventListener('blur', this.onUp); }
   componentDidUpdate() {
     var tab = this.state.tab; if (this._lastTab !== tab) { this._lastTab = tab; if (this.pageRef.current) this.pageRef.current.scrollTop = tab === 'tower' ? Math.max(0, (this._towerOff || 0) - 180) : 0; }
@@ -628,7 +619,7 @@ class Component extends DCLogic {
   }
   sfx(k) {
     var g = this.g, now = performance.now();
-    if (g.vib !== false && navigator.vibrate) { var vz = { crit: 18, bigbreak: 30, boom: [20, 30, 40], win: [40, 40, 80], lose: 60, clear: [15, 30, 15] }[k]; if (vz) try { navigator.vibrate(vz); } catch (e) {} }
+    if (g.vib !== false) { /* PORT: native haptics via vibrate() */ var vz = { crit: 18, bigbreak: 30, boom: [20, 30, 40], win: [40, 40, 80], lose: 60, clear: [15, 30, 15] }[k]; if (vz) vibrate(vz); }
     if (g.snd === false) return;
     this._sl = this._sl || {}; if (this._sl[k] && now - this._sl[k] < ({ hit: 70, crew: 140, bosshit: 60 }[k] || 30)) return; this._sl[k] = now;
     try {
@@ -959,7 +950,7 @@ class Component extends DCLogic {
       Object.assign({ n: 'REPLAY TUTORIAL', d: "Lou's 5 tips on the Hustle floor", op: 1, go: function () { g.tut = 0; self.setTab('hustle'); } }, { v: 'GO', bg: '#211c2b', fg: '#d6cde3' }),
       Object.assign({ n: 'AGE GROUP', d: age === 'adult' ? '18 or older' : age === 'u18' ? '16 or 17' : 'Under 16', op: 1, go: function () { self.toast('To change this, a parent resets it in the phone’s family settings.'); self.forceUpdate(); } }, { v: 'SET', bg: '#211c2b', fg: '#d6cde3' }),
       Object.assign({ n: 'LEADERBOARD', d: 'Nickname, best floor, prestige %', op: 1, go: function () { if (g.lbOn) v.lbLeave(); else self.setTab('ranks'); } }, on(!!g.lbOn)),
-      Object.assign({ n: 'DELETE ALL MY DATA', d: 'Save game, leaderboard entry, settings', op: 1, go: function () { self.toast('In the app this wipes everything after one more confirm.'); self.forceUpdate(); } }, { v: 'DELETE', bg: '#2a0d10', fg: '#ff8f8f' })
+      Object.assign({ n: 'DELETE ALL MY DATA', d: 'Save game, leaderboard entry, settings', op: 1, go: function () { /* PORT: real delete with a second tap as confirm */ var now = Date.now(); if (self._delArm && now - self._delArm < 5000) { self.wiped = true; wipeSave(); removeMirroredSave(); setTimeout(function () { location.reload(); }, 300); return; } self._delArm = now; self.toast('Tap DELETE again within 5 sec to wipe your save, settings and leaderboard entry.'); self.forceUpdate(); } }, { v: 'DELETE', bg: '#2a0d10', fg: '#ff8f8f' })
     ];
     return v;
   }

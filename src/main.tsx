@@ -9,7 +9,22 @@ import './game/styles/Stats.css';
 import './game/styles/Gift.css';
 import { Game } from './game';
 import { fitToScreen } from './runtime/fit';
+import { restoreSave, setupApp } from './platform/native';
 
-const root = document.getElementById('app')!;
-createRoot(root).render(h(Game, {}));
-fitToScreen(root);
+// Showcase mode (only in test builds, VITE_SHOWCASE=1): ?screen=fence&district=docks opens a
+// screen in the prototype's demo state, so it can be compared with the design screenshots.
+function showcaseProps(): Record<string, unknown> {
+  if (import.meta.env.VITE_SHOWCASE !== '1') return {};
+  const q = new URLSearchParams(location.search), p: Record<string, unknown> = {};
+  q.forEach((val, key) => { p[key] = val === 'true' ? true : val === 'false' ? false : /^\d+$/.test(val) ? +val : val; });
+  return p;
+}
+
+async function boot() {
+  setupApp();
+  await restoreSave();
+  const root = document.getElementById('app')!;
+  createRoot(root).render(h(Game, showcaseProps()));
+  fitToScreen(root);
+}
+boot();

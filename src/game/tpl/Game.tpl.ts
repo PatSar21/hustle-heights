@@ -6,7 +6,7 @@ export default function render(v: Vals) {
   return [
     el("div", {"data-screen-label": "Backstreet Boss", style: {"position":"relative","width":"390px","height":"844px","boxSizing":"border-box","background":"#0b0a12","color":"#f2e9d8","fontFamily":"'VT323', monospace","display":"flex","flexDirection":"column","overflow":"hidden"}}, [
         " ",
-        el("div", {style: {"height":"34px","flex":"none","display":"flex","alignItems":"center","justifyContent":"space-between","padding":"0 24px","fontFamily":"'Press Start 2P', monospace","fontSize":"10px"}}, [
+        el("div", {style: {"visibility":"hidden","height":"34px","flex":"none","display":"flex","alignItems":"center","justifyContent":"space-between","padding":"0 24px","fontFamily":"'Press Start 2P', monospace","fontSize":"10px"}}, [
             " ",
             el("span", {}, [
                 "9:41"
