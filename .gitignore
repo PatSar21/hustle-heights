@@ -7,3 +7,9 @@ dist-showcase/
 .env
 .env.*
 !.env.production
+
+# signing keys stay on the build machine
+*.jks
+*.keystore
+android/keystore.properties
+*.p8
