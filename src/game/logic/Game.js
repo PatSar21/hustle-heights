@@ -443,12 +443,39 @@ class Component extends DCLogic {
   favPrice(n) { var c = 0; for (var i = 0; i < (n || 1); i++) c += 250 * Math.pow(1.12, this.g.favBought + i); return Math.round(c * (1 - .03 * this.tl('c7'))); }
   addShard(x, y, n) { var g = this.g; g.shards += n; g.parts.push({ t: 'fly', img: spr('shard').n, x: x, y: y, vx: 0, vy: -40, gr: 0, age: 0, life: 2, tx: 113, ty: -14 }); this.txt(x, y, '+' + n + ' REP SHARD', '#ff8fc4', 18); for (var q = 0; q < 8; q++) g.parts.push({ x: x, y: y, vx: (Math.random() - .5) * 50, vy: -50 - Math.random() * 30, gr: 60, col: q % 2 ? '#ff5fa8' : '#ffe0f0', life: .7, sz: 2 }); }
   runsFor(f) { return 5 + Math.floor((f - 1) / 3); }
-  tapDmg() { var g = this.g; return 4 * Math.pow(1.08, g.tapLv) * this.glob() * Math.pow(1.08, g.cr.dmg) * Math.pow(1.03, crL(g, 'kit')) * (1 + 0.1 * this.tl('m1')) * (g.chalDone.h1 ? 1.05 : 1); }
-  crewDmg() { var g = this.g; return 2 * Math.pow(1.08, g.powLv) * this.glob() * (1 + g.crewLv[0] * 0.01) * Math.pow(1.06, g.cr.tools) * Math.pow(1.05, crL(g, 'chem')) * Math.pow(1.03, crL(g, 'kit')) * (1 + 0.1 * this.tl('b1')); }
+  tapDmg() { var g = this.g; return this.presMul() * (1 + .1 * this.lpl(2)) * 4 * Math.pow(1.08, g.tapLv) * this.glob() * Math.pow(1.08, g.cr.dmg) * Math.pow(1.03, crL(g, 'kit')) * (1 + 0.1 * this.tl('m1')) * (g.chalDone.h1 ? 1.05 : 1); }
+  crewDmg() { var g = this.g; return this.presMul() * 2 * Math.pow(1.08, g.powLv) * this.glob() * (1 + g.crewLv[0] * 0.01) * Math.pow(1.06, g.cr.tools) * Math.pow(1.05, crL(g, 'chem')) * Math.pow(1.03, crL(g, 'kit')) * (1 + 0.1 * this.tl('b1')); }
   crewN() { var g = this.g, n = 0; if (g.maxFloor >= 3 || g.bossLv > 1) n = 1; if (g.bossLv > 1) n = 2; if (g.bossLv > 2) n = 3; if (g.bossLv > 4) n = 4; return n; }
-  crewInt() { return 0.9 / (1 + Math.min(this.g.spdLv, 30) * 0.1) / (1 + this.g.cr.boots * 0.04); }
+  crewInt() { return 0.9 / (1 + Math.min(this.g.spdLv, 30) * 0.1) / (1 + this.g.cr.boots * 0.04) / (1 + .1 * this.lpl(3)); }
   gadMax(id) { return id === 'fire' ? 2 + Math.floor(this.g.cr.fire / 3) : id === 'grab' ? 2 : 1; }
-  goldChance() { var g = this.g; return 0.05 + g.cr.nose * 0.005 + 0.01 * this.tl('c2') + g.crewLv[1] * 0.002 + g.outfit.filter(function (o) { return o === 'hood'; }).length * 0.03; }
+  goldChance() { var g = this.g; return 0.01 * this.lpl(4) + 0.05 + g.cr.nose * 0.005 + 0.01 * this.tl('c2') + g.crewLv[1] * 0.002 + g.outfit.filter(function (o) { return o === 'hood'; }).length * 0.03; }
+  // PORT: Lay Low (prestige). The prototype showed the screen but had no way to lay low and did
+  // not apply the Street Cred bonus. g.cred = all Cred ever earned (bonus +1.5 % each on cash and
+  // damage), g.credSpent = Cred spent on perks, g.lp = perk levels (index into PERKS).
+  presMul() { return 1 + 0.015 * (this.g.cred || 0); }
+  lpl(i) { var lp = this.g.lp; return (lp && lp[i]) || 0; }
+  cashMul() { return (this.g.owned.cash ? 2 : 1) * this.presMul() * (1 + .25 * this.lpl(1)); }
+  credFree() { return Math.max(0, (this.g.cred || 0) - (this.g.credSpent || 0)); }
+  credGain() { var g = this.g, beaten = g.bossLv - 1; return Math.floor((Math.pow(g.maxFloor, 1.5) / 6 + beaten * 3) * (g.owned.cred ? 2 : 1) * (1 + 0.1 * this.tl('c5'))); }
+  canLayLow() { var g = this.g; return !g.chal && g.mode !== 'boss' && g.bossLv - 1 >= 8 && this.credGain() > 0; }
+  buyPerk(i) {
+    var g = this.g, p = PERKS[i], lv = this.lpl(i); if (!p || lv >= p[2]) return;
+    if (this.credFree() < p[3]) { this.toast('Not enough Street Cred. Lay low to earn more.'); this.forceUpdate(); return; }
+    g.lp = g.lp || []; g.lp[i] = lv + 1; g.credSpent = (g.credSpent || 0) + p[3]; this.sfx('buy'); this.toast(p[0] + ' Lv ' + (lv + 1) + '.'); this.forceUpdate();
+  }
+  layLow() {
+    var g = this.g; if (!this.canLayLow()) return;
+    var now = Date.now(); if (!this._layArm || now - this._layArm > 5000) { this._layArm = now; this.toast('Tap LAY LOW again to restart for +' + this.credGain() + ' Street Cred.'); this.forceUpdate(); return; }
+    this._layArm = 0;
+    var gain = this.credGain(), start = Math.max(1, 5 * this.lpl(0));
+    g.cred = (g.cred || 0) + gain; g.shards += Math.floor(gain / 10); g.layLows = (g.layLows || 0) + 1;
+    Object.assign(g, { floor: start, maxFloor: start, run: 1, nextRun: 1, cash: 0, tapLv: 0, powLv: 0, spdLv: 0, crewLv: [0, 0, 0, 0], cr: { dmg: 0, spd: 0, tools: 0, boots: 0, fire: 0, nose: 0 }, goods: {}, favors: 0, favBought: 0, lvl: 1, xp: 0 });
+    g.mode = 'hustle'; g.boss = null; g.banner = null; g.fdir = 0; g.fade = 0; g.hold = null; g.dc = null;
+    this.newFloor(start, false, false);
+    this.trackSeen(); this.sfx('win');
+    this.toast('You laid low. +' + gain + ' Street Cred, prestige bonus now +' + Math.round(g.cred * 1.5) + ' %.');
+    this.setTab('hustle');
+  }
   needXp() { return Math.round(100 * Math.pow(1.18, this.g.lvl)); }
   newFloor(f, forceGold, partial) {
     var g = this.g; g.floor = f; var b = this.bounds(), r = Math.random, t = lootIdx(f), nodes = [], tries = 0;
@@ -493,7 +520,7 @@ class Component extends DCLogic {
     this.onVis = () => { if (document.hidden) { this.trackSeen(); } else { var l = 0; try { l = +localStorage.getItem('bb_lastSeen') || 0; } catch (e) {} if (l) this.checkAway((Date.now() - l) / 1000); this.trackSeen(); } };
     document.addEventListener('visibilitychange', this.onVis);
   }
-  offRate() { var g = this.g, night = g.outfit && Object.keys(g.outfit).some(function (k) { return g.outfit[k] === 'night'; }); return this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * (g.owned.cash ? 2 : 1) * 0.5 * (night ? 2 : 1) * (1 + .05 * crL(g, 'lamp')); }
+  offRate() { var g = this.g, night = g.outfit && Object.keys(g.outfit).some(function (k) { return g.outfit[k] === 'night'; }); return this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * this.cashMul() * 0.5 * (night ? 2 : 1) * (1 + .05 * crL(g, 'lamp')); }
   offCap() { return (this.g.owned.founder || this.g.owned.night ? 24 : 8) * 3600; }
   checkAway(sec) {
     var g = this.g; if (g.away && !g.away.done) return; if (sec < 60) return;
@@ -525,7 +552,7 @@ class Component extends DCLogic {
     this.txt(n.x, n.y - 16, (crit ? 'CRIT ' : '-') + num(amt), crit ? '#ffb43a' : '#f2e9d8', crit ? 20 : 16);
     if (n.hp <= 0) {
       n.hp = 0;
-      var tipped = n.t === g.tip, cash = (tipped ? 1.5 : 1) * (1 + 0.1 * this.tl('c1')) * (g.chalDone.h3 ? 1.1 : 1) * (n.sec ? 1.6 : 1) * (n.big ? 4 : 1) * 0.9 * 40 * CAF(g.floor) * Math.pow(1.08, g.run - 1) * (1 + g.lvl * 0.02) * (who != null && g.outfit[who] === 'midas' ? 1.15 : 1) * (g.owned.cash ? 2 : 1) * (n.mark ? 2 : 1) * (g.golden ? 3 : 1) * (1 + g.crewLv[2] * 0.01);
+      var tipped = n.t === g.tip, cash = (tipped ? 1.5 : 1) * (1 + 0.1 * this.tl('c1')) * (g.chalDone.h3 ? 1.1 : 1) * (n.sec ? 1.6 : 1) * (n.big ? 4 : 1) * 0.9 * 40 * CAF(g.floor) * Math.pow(1.08, g.run - 1) * (1 + g.lvl * 0.02) * (who != null && g.outfit[who] === 'midas' ? 1.15 : 1) * this.cashMul() * (n.mark ? 2 : 1) * (g.golden ? 3 : 1) * (1 + g.crewLv[2] * 0.01);
       cash *= (1 + .04 * crL(g, 'cash')) * Math.pow(1.03, crL(g, 'kit')); if (g.chal && g.chal.c.halfCash) cash *= .5; g.cash += cash; g.runCash = (g.runCash || 0) + cash; var drop = (n.big ? 4 : 1) * (g.owned.stacks ? 2 : 1) * (tipped ? 2 : 1) * (Math.random() < .05 * this.tl('b3') ? 2 : 1) * (Math.random() < .05 * crL(g, 'bag') ? 2 : 1); g.goods[n.t] = (g.goods[n.t] || 0) + drop; (g.runDrop = g.runDrop || {})[n.t] = ((g.runDrop || {})[n.t] || 0) + drop; if (n.t !== 'duffel') this.txt(n.x, n.y - 30, '+' + drop + ' ' + INFO[n.t].n.toLowerCase(), INFO[n.t].c, 15); g.xp += Math.ceil(n.max / 10 * (1 + .1 * this.tl('b6')) * (1 + .05 * crL(g, 'book'))); while (g.xp >= this.needXp()) { g.xp -= this.needXp(); g.lvl++; this.toast('Hustler level ' + g.lvl + '. Cash +2%.'); }
       if (n.t === 'diamond') g.gems += 2; if (n.t === 'duffel') g.gems += 5;
       this.shatter(n); this.sfx(n.big ? 'bigbreak' : 'break'); if (g.tut === 1) { g.tut = 2; g.tutLv0 = g.tapLv; }
@@ -646,7 +673,7 @@ class Component extends DCLogic {
     if (it.perks) { it.perks.forEach(function (p) { g.owned[p] = true; }); g.gems += it.bonus || 0; S.done = true; S.text = it.n + ' active forever' + (it.bonus ? ', +' + it.bonus + ' diamonds.' : '.'); this.forceUpdate(); return; }
     if (it.founder) { g.owned.founder = true; g.gems += 3500; S.done = true; S.text = 'Welcome, Founder. +3,500 diamonds, boxes and all Founder perks.'; this.forceUpdate(); return; }
     if (it.deal) { g.owned.deal = true; g.gems += 225; S.done = true; S.text = '+225 diamonds, 20 Street Boxes, 10 Vault Boxes.'; this.forceUpdate(); return; }
-    if (it.cost) { if (g.gems < it.cost) return; g.gems -= it.cost; txt = it.n + ' is in your Stash.'; if (it.outfit) { g.ownO[it.outfit] = 1; txt = it.n + ' is in your wardrobe. Equip it on any crew member.'; } if (it.id === 'i_ts') { var d = this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * (g.owned.cash ? 2 : 1) * 7200; g.cash += d; txt = '+' + money(d) + ' from two hours of crew work.'; } }
+    if (it.cost) { if (g.gems < it.cost) return; g.gems -= it.cost; txt = it.n + ' is in your Stash.'; if (it.outfit) { g.ownO[it.outfit] = 1; txt = it.n + ' is in your wardrobe. Equip it on any crew member.'; } if (it.id === 'i_ts') { var d = this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * this.cashMul() * 7200; g.cash += d; txt = '+' + money(d) + ' from two hours of crew work.'; } }
     else if (it.amt) { g.gems += it.amt; txt = '+' + num(it.amt) + ' diamonds added.'; }
     else if (it.id === 'starter') { g.gems += 1200; g.owned.starter = true; txt = '+1,200 diamonds, 5 Vault Boxes and the Lucky Sticker.'; }
     else if (it.kind === 'feat') { g.owned[it.id] = true; if (it.id === 'vip') g.gems += 100; txt = it.n + ' is active. ' + it.d; }
@@ -963,7 +990,7 @@ class Component extends DCLogic {
       return { name: u[0], lv: lv, effect: u[5](lv), cost: lockT ? 'LOCKED' : fav ? (miss ? money(missCash) : cost + ' favors') : money(cost), icon: url(u[4], 4), bg: ok ? '#ffb43a' : '#211c2b', fg: ok ? '#1a1205' : '#9b93ab', bd: ok ? '#000' : '#3a3047', sh: ok ? 'inset 0 -4px 0 #c47f12, 3px 3px 0 #000' : 'none', buy: function () { if (!ok) { if (fav) { self.toast('Need ' + money(missCash) + ' to buy the missing ' + miss + ' favors from Lou.'); self.forceUpdate(); } return; } if (fav) { if (miss) { g.cash -= missCash; g.favors += miss; g.favBought += miss; self.toast('Bought ' + miss + ' favors from Lou for ' + money(missCash) + '.'); } g.favors -= cost; } else g.cash -= cost; g[u[1]]++; self.sfx('buy'); self.forceUpdate(); } };
     });
     var gads = g.gads.map(function (G, k) { var mx = self.gadMax(G.id), full = G.ch >= mx; return { label: G.n + ', ' + G.ch + ' of ' + mx + ' charges', icon: url(G.id, 2), ch: G.ch + '/' + mx, pct: full ? '100%' : Math.round(G.rt / G.rec * 100) + '%', col: G.col, border: G.ch > 0 ? G.col : '#3a3047', op: G.ch > 0 ? 1 : .6, fire: function () { self.fireGad(k); } }; });
-    var dps = this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * (g.golden ? 3 : 1) * (g.owned.cash ? 2 : 1);
+    var dps = this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * (g.golden ? 3 : 1) * this.cashMul();
     var rows = [], off = 0; this._towerOff = 0;
     DIST.slice().reverse().forEach(function (d) {
       var locked = g.bossLv - 1 < d.need;
@@ -1029,7 +1056,7 @@ class Component extends DCLogic {
     var cdps = this.crewDmg() / this.crewInt() * this.crewN(), secs = cdps > 0 ? Math.round(hpLeft / cdps) : 0, paceText = cdps > 0 ? Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2) : 'tap to break';
     var cd = Math.ceil(g.bossCd), cdStr = Math.floor(cd / 60) + ':' + ('0' + cd % 60).slice(-2), beaten = g.bossLv - 1, needF = Math.ceil(g.bossLv * 10 / 3), floorOk = g.maxFloor >= needF, ready = this.heistReady(), hq = this.heistReq(), hqPct = Math.round(hq.reduce(function (a, r) { return a + r.p; }, 0) / hq.length * 100);
     var roadRows = ROAD.map(function (r, i) { var done = r[0] <= beaten, next = r[0] === g.bossLv; return { lv: r[0], n: r[1], d: r[2], st: done ? 'DONE' : next ? 'NEXT' : '', stCol: done ? '#5be37a' : '#ffb43a', dotBg: done ? '#1a2a1f' : next ? '#2a0d10' : '#14111c', dotBd: done ? '#5be37a' : next ? '#ff4d4d' : '#3a3047', dotFg: done ? '#5be37a' : next ? '#ff6b6b' : '#6b6178', lineCol: done ? '#2c8a45' : '#2a2533', bg: next ? '#1c0c10' : '#17141f', bd: next ? '#ff4d4d' : '#3a3047', op: done || next ? 1 : .6 }; });
-    var credGain = Math.floor((Math.pow(g.maxFloor, 1.5) / 6 + beaten * 3) * (own.cred ? 2 : 1) * (1 + 0.1 * this.tl('c5')));
+    var credGain = this.credGain();
     var albN = TIERS.slice(0, 48).filter(function (k) { return (g.goods[k] || 0) > 0; }).length + beaten; var comp = Math.round((Math.min(g.maxFloor, 120) / 120 * 25 + beaten / 36 * 30 + Object.keys(g.ownO).length / 7 * 15 + Math.min(g.lvl, 60) / 60 * 15 + albN / 84 * 15) * 10) / 10;
     var rkData = RK[st.rk], rkRows = rkData.rows.map(function (r, i) { var top = i < 3; return { rank: i + 1, rs: top ? '12px' : '9px', rc: ['#ffd36a', '#d6dae4', '#e0a86e'][i] || '#9b93ab', icon: charURL(r[2], 2, r[3]), name: r[0], sub: r[4], v: r[1], vc: top ? '#ffd36a' : '#f2e9d8', bg: top ? '#1a1205' : '#17141f', bd: top ? '#6a4a12' : '#3a3047' }; });
     var won = B && B.state === 'won';
@@ -1069,8 +1096,9 @@ class Component extends DCLogic {
       fightLabel: ready ? 'FIGHT' : 'LOCKED', fightBg: ready ? '#ff4d4d' : '#211c2b', fightFg: ready ? '#0b0a12' : '#6b6178',
       fightBoss: function () { if (ready) self.enterBoss(false); }, canSkip: cd > 0,
       skipWait: function () { if (g.keys > 0) { g.keys--; g.bossCd = 0; self.forceUpdate(); } else if (g.gems >= 100) { g.gems -= 100; g.bossCd = 0; self.forceUpdate(); } else { self.toast('Not enough diamonds. The crew is back soon anyway.'); self.forceUpdate(); } }, skipCost: g.keys > 0 ? '1 OF ' + g.keys + ' KEYS' : '100 DIAMONDS',
-      showSplash: !!st.splash, closeSplash: function () { self.setState({ splash: false }); }, bossArt: BART[Math.min(g.bossLv, 36) - 1], bossName: BNAMES[Math.min(g.bossLv, 36) - 1], winCd: cdFmt(BCD[Math.min(g.bossLv, 36) - 1]), roadRows: roadRows, cred: g.cred, credGain: credGain, beaten: beaten, layPct: Math.min(100, beaten / 8 * 100) + '%',
-      perkRows: PERKS.map(function (p) { return { n: p[0], d: p[1], max: p[2], cost: p[3] }; }),
+      showSplash: !!st.splash, closeSplash: function () { self.setState({ splash: false }); }, bossArt: BART[Math.min(g.bossLv, 36) - 1], bossName: BNAMES[Math.min(g.bossLv, 36) - 1], winCd: cdFmt(BCD[Math.min(g.bossLv, 36) - 1]), roadRows: roadRows, cred: self.credFree(), credGain: credGain, beaten: beaten, layPct: Math.min(100, beaten / 8 * 100) + '%',
+      perkRows: PERKS.map(function (p, i) { var lv = self.lpl(i), maxed = lv >= p[2], ok = !maxed && self.credFree() >= p[3]; return { n: p[0], d: p[1], max: p[2], lv: lv, cost: p[3], label: maxed ? 'MAX' : p[3] + ' Cred', bg: ok ? '#a35cff' : '#14111c', bd: ok ? '#000' : '#3a3047', fg: ok ? '#120e18' : '#9b93ab', buy: function () { self.buyPerk(i); } }; }),
+      layBtn: self.canLayLow() ? 'LAY LOW · +' + self.credGain() + ' CRED' : (g.bossLv - 1 >= 8 ? 'FINISH THE HEIST FIRST' : 'BEAT BOSS LV 8 FIRST'), layGo: function () { self.layLow(); }, layCur: self.canLayLow() ? 'pointer' : 'default', layBg: self.canLayLow() ? '#a35cff' : '#211c2b', layFg: self.canLayLow() ? '#120e18' : '#6b6178', layBd: self.canLayLow() ? '#000' : '#3a3047', layShadow: self.canLayLow() ? 'inset 0 -4px 0 #6b3fa0, 3px 3px 0 #000' : 'none', credFreeText: self.credFree(),
       freeIcon: iconURL('crate', 2), freeLabel: g.freeCd > 0 ? Math.floor(g.freeCd / 60) + ':' + ('0' + Math.floor(g.freeCd % 60)).slice(-2) : 'CLAIM', freeBg: g.freeCd > 0 ? '#211c2b' : '#5be37a', freeFg: g.freeCd > 0 ? '#9b93ab' : '#0b0a12',
       freeClaim: function () { if (g.freeCd > 0) return; g.freeCd = g.owned.founder ? 840 : 900; g.gems += 25; self.toast('Free Street Box: +25 diamonds and 1 Fake ID.'); self.forceUpdate(); },
       dealItems: [{ icon: iconURL('gem', 2), n: '225' }, { icon: iconURL('crate', 2), n: '20' }, { icon: iconURL('safe', 2), n: '10' }],

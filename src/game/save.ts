@@ -28,7 +28,7 @@ export function freshState(): Record<string, any> {
     intel: 0, intelBank: 0, intelDay: '', intelToday: 0, intelAcc: 0, delivered: 0, craftedSince: false,
     tip: 'trash', tipT: 1800, buff: 0,
     nShard: 600, nLucky: 900,
-    owned: {}, freeCd: 0, lvl: 1, xp: 0, cred: 0,
+    owned: {}, freeCd: 0, lvl: 1, xp: 0, cred: 0, credSpent: 0, lp: [0, 0, 0, 0, 0], layLows: 0,
     outfit: ['street', 'street', 'street', 'street'], ownO: { street: 1 },
     gads: [
       { id: 'fire', n: 'FIRECRACKER', ch: 2, rt: 0, rec: 8, col: '#ff8a2b' },

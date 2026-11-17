@@ -1370,7 +1370,7 @@ export default function render(v: Vals) {
                                 el("br", {}, []),
                                 "Shop boosts",
                                 el("br", {}, []),
-                                "Street Cred"
+                                "Street Cred", el("br", {}, []), "Bosses beaten"
                               ]),
                             " "
                           ]),
@@ -1382,7 +1382,7 @@ export default function render(v: Vals) {
                               ]),
                             " ",
                             el("span", {style: {"fontSize":"19px","lineHeight":"1.1","color":"#f2e9d8"}}, [
-                                "Floors & bosses",
+                                "Floors",
                                 el("br", {}, []),
                                 "Cash",
                                 el("br", {}, []),
@@ -1418,11 +1418,11 @@ export default function render(v: Vals) {
                               ]),
                             " ",
                             el("span", {style: {"fontSize":"18px","color":"#d6cde3"}}, [
-                                txt("0/", r(v, "p.max"), "")
+                                txt("", r(v, "p.lv"), "/", r(v, "p.max"), "")
                               ]),
                             " ",
-                            el("span", {style: {"minWidth":"64px","padding":"6px 4px","textAlign":"center","background":"#14111c","border":"2px solid #3a3047","fontSize":"19px","color":"#9b93ab"}}, [
-                                txt("", r(v, "p.cost"), " Cred")
+                            el("button", {"type": "button", "onClick": r(v, "p.buy"), "aria-label": cat("Buy ", r(v, "p.n")), style: css(cat("min-width: 64px; min-height: 44px; padding: 6px 4px; text-align: center; background: ", r(v, "p.bg"), "; border: 2px solid ", r(v, "p.bd"), "; font-family: 'VT323', monospace; font-size: 19px; color: ", r(v, "p.fg"), "; cursor: pointer;"))}, [
+                                txt("", r(v, "p.label"), "")
                               ]),
                             " "
                           ]),
@@ -1446,8 +1446,8 @@ export default function render(v: Vals) {
                         " "
                       ]),
                     " ",
-                    el("button", {"type": "button", style: {"minHeight":"50px","border":"2px solid #000","fontFamily":"'Press Start 2P', monospace","fontSize":"10px","cursor":"default","background":"#211c2b","color":"#6b6178","borderColor":"#3a3047"}}, [
-                        "BEAT BOSS LV 8 FIRST"
+                    el("button", {"type": "button", "onClick": r(v, "layGo"), style: css(cat("min-height: 50px; border: 2px solid #000; font-family: 'Press Start 2P', monospace; font-size: 10px; cursor: ", r(v, "layCur"), "; background: ", r(v, "layBg"), "; color: ", r(v, "layFg"), "; border-color: ", r(v, "layBd"), "; box-shadow: ", r(v, "layShadow")))}, [
+                        txt("", r(v, "layBtn"), "")
                       ]),
                     " "
                   ]),
