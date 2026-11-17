@@ -21,6 +21,6 @@ Stand 2026-11-17, Branch `name-street-boss`. Grund: Die Design-Übergabe (Rechts
 ## Noch offen
 
 1. **Neues Titelbild** ohne gemalten Schriftzug. Das Design-Paket (2) hat noch das alte `title.png`; das Logo liegt als dunkles Band darüber. Wenn das neue Bild kommt, das Band in `Game.tpl.ts` (Kommentar „Logo for the new name“) entfernen.
-3. **Store-Einträge** (Name, Untertitel, Beschreibung, Screenshots) werden ohnehin neu angelegt: dort gleich den neuen Namen verwenden.
-4. **Webseite und Domain**: noch nicht angelegt, gleich mit neuem Namen planen.
-5. Die Design-Übergabe (ZIP) und `tools/dc2tsx.mjs` behalten den alten Namen; das sind nur Quellen, nichts davon erscheint im Spiel.
+2. **Store-Einträge** (Name, Untertitel, Beschreibung, Screenshots) werden ohnehin neu angelegt: dort gleich den neuen Namen verwenden.
+3. **Webseite und Domain**: noch nicht angelegt, gleich mit neuem Namen planen.
+4. Die Design-Übergabe (ZIP) und `tools/dc2tsx.mjs` behalten den alten Namen; das sind nur Quellen, nichts davon erscheint im Spiel.
