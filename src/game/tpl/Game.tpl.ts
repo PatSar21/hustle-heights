@@ -406,25 +406,25 @@ export default function render(v: Vals) {
             " ",
             iff(v, "notBoss", (v) => [
                 " ",
-                el("div", {style: {"flex":"1","minHeight":"0","overflow":"hidden","display":"flex","flexDirection":"column","gap":"8px","padding":"10px 12px 8px"}}, [
+                el("div", {style: {"flex":"1","minHeight":"0","overflow":"hidden","display":"flex","flexDirection":"column","gap":"6px","padding":"8px 12px 6px"}}, [
                     " ",
-                    el("div", {style: {"display":"flex","justifyContent":"space-between","alignItems":"baseline"}}, [
+                    el("div", {style: {"flex":"none","display":"flex","justifyContent":"space-between","alignItems":"baseline","gap":"10px"}}, [
                         " ",
-                        el("span", {style: {"fontSize":"24px","lineHeight":"1","color":"#5be37a"}}, [
+                        el("span", {style: {"flex":"none","fontSize":"24px","lineHeight":"1","color":"#5be37a","whiteSpace":"nowrap"}}, [
                             txt("", r(v, "incomeText"), "")
                           ]),
                         " ",
-                        el("span", {style: {"fontSize":"20px","lineHeight":"1","color":"#b3aac2"}}, [
+                        el("span", {style: {"minWidth":"0","fontSize":"19px","lineHeight":"1","color":"#b3aac2","textAlign":"right"}}, [
                             txt("", r(v, "leftText"), "")
                           ]),
                         " "
                       ]),
                     " ",
-                    el("div", {style: {"display":"grid","gridTemplateColumns":"repeat(3, minmax(0, 1fr))","gap":"8px"}}, [
+                    el("div", {style: {"flex":"1","minHeight":"0","display":"grid","gridTemplateColumns":"repeat(3, minmax(0, 1fr))","gridTemplateRows":"minmax(0, 82px)","gap":"8px"}}, [
                         " ",
                         each(v, "ups", "u", (v) => [
                             " ",
-                            el("button", {"type": "button", "onClick": r(v, "u.buy"), style: css(cat("height: 82px; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding: 6px 8px; text-align: left; font-family: 'VT323', monospace; cursor: pointer; background: ", r(v, "u.bg"), "; color: ", r(v, "u.fg"), "; border: 2px solid ", r(v, "u.bd"), "; box-shadow: ", r(v, "u.sh"), ";"))}, [
+                            el("button", {"type": "button", "onClick": r(v, "u.buy"), style: css(cat("height: 100%; min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 8px; text-align: left; font-family: 'VT323', monospace; cursor: pointer; background: ", r(v, "u.bg"), "; color: ", r(v, "u.fg"), "; border: 2px solid ", r(v, "u.bd"), "; box-shadow: ", r(v, "u.sh"), ";"))}, [
                                 " ",
                                 el("span", {style: {"display":"flex","alignItems":"center","gap":"6px","flexShrink":"0","lineHeight":"1"}}, [
                                     " ",
@@ -440,7 +440,7 @@ export default function render(v: Vals) {
                                     txt("Lv ", r(v, "u.lv"), " · ", r(v, "u.effect"), "")
                                   ]),
                                 " ",
-                                el("span", {style: {"flexShrink":"0","fontSize":"22px","lineHeight":"1"}}, [
+                                el("span", {style: {"flexShrink":"0","fontSize":"21px","lineHeight":"1"}}, [
                                     txt("", r(v, "u.cost"), "")
                                   ]),
                                 " "
