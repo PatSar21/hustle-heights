@@ -848,7 +848,7 @@ export default function render(v: Vals) {
                           ]),
                         " ",
                         el("span", {style: {"marginLeft":"auto","fontSize":"20px","color":"#b3aac2"}}, [
-                            "4 of 5 on shift"
+                            txt("", r(v, "crewShift"), "")
                           ]),
                         " "
                       ]),
@@ -905,7 +905,7 @@ export default function render(v: Vals) {
                     el("div", {style: {"padding":"8px 10px","background":"#0f1a14","border":"2px solid #2c8a45"}}, [
                         " ",
                         el("span", {style: {"fontSize":"20px","lineHeight":"1.1","color":"#c8f5d4"}}, [
-                            "Your crew keeps hitting loot while the app is closed, up to 8 hours. Outfits give each member an extra skill."
+                            txt("", r(v, "crewOffText"), "")
                           ]),
                         " "
                       ]),
@@ -2063,7 +2063,7 @@ export default function render(v: Vals) {
             " ",
             iff(v, "isStash", (v) => [
                 " ",
-                comp("Stash", {"embedded": r(v, "true")}),
+                comp("Stash", {"embedded": r(v, "true"), "game": r(v, "stashGame")}),
                 " "
               ]),
             " ",

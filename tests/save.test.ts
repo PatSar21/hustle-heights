@@ -17,7 +17,7 @@ describe('save game', () => {
     expect(g.floor).toBe(1);
     expect(g.cash).toBe(0);
     expect(g.bossLv).toBe(1);
-    expect(g.crewLv).toEqual([0, 0, 0, 0]);
+    expect(g.crewLv).toEqual([0, 0, 0, 0, 0]);
   });
   it('round-trips through storage and leaves out running effects', () => {
     const st = new MemStorage() as unknown as Storage;
@@ -47,5 +47,17 @@ describe('save game', () => {
     wipe(st);
     expect(st.getItem(SAVE_KEY)).toBeNull();
     expect(st.getItem('bb_settings')).toBeNull();
+  });
+});
+
+describe('save migration', () => {
+  it('older saves get the fifth crew member', async () => {
+    const { load, SAVE_KEY } = await import('../src/game/save');
+    const mem = new Map<string, string>();
+    const st = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) } as unknown as Storage;
+    st.setItem(SAVE_KEY, JSON.stringify({ v: 1, at: 0, g: { crewLv: [3, 2, 1, 0], outfit: ['lock', 'street', 'street', 'street'] } }));
+    const g = load(st)!;
+    expect(g.crewLv).toEqual([3, 2, 1, 0, 0]);
+    expect(g.outfit).toEqual(['lock', 'street', 'street', 'street', 'street']);
   });
 });
