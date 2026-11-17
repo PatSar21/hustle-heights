@@ -1,7 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// appId is a placeholder until Patrick decides on the final one. It cannot be changed
-// once the app is published in a store.
+// appId chosen by Patrick on 2026-11-17. It cannot be changed once the app is published.
 const config: CapacitorConfig = {
   appId: 'com.hustleheights.game',
   appName: 'Hustle Heights',
