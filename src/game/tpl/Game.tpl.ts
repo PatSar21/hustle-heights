@@ -424,13 +424,13 @@ export default function render(v: Vals) {
                         " ",
                         each(v, "ups", "u", (v) => [
                             " ",
-                            el("button", {"type": "button", "onClick": r(v, "u.buy"), style: css(cat("height: 100%; min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 8px; text-align: left; font-family: 'VT323', monospace; cursor: pointer; background: ", r(v, "u.bg"), "; color: ", r(v, "u.fg"), "; border: 2px solid ", r(v, "u.bd"), "; box-shadow: ", r(v, "u.sh"), ";"))}, [
+                            el("button", {"type": "button", "onClick": r(v, "u.buy"), style: css(cat("height: 100%; min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: 2px 6px; text-align: left; font-family: 'VT323', monospace; cursor: pointer; background: ", r(v, "u.bg"), "; color: ", r(v, "u.fg"), "; border: 2px solid ", r(v, "u.bd"), "; box-shadow: ", r(v, "u.sh"), ";"))}, [
                                 " ",
-                                el("span", {style: {"display":"flex","alignItems":"center","gap":"5px","flexShrink":"0","lineHeight":"1","maxWidth":"100%"}}, [
+                                el("span", {style: {"display":"flex","alignItems":"center","gap":"4px","flexShrink":"0","lineHeight":"1","maxWidth":"100%"}}, [
                                     " ",
                                     el("img", {"src": r(v, "u.icon"), "alt": "", style: {"width":"16px","height":"16px","flex":"none","imageRendering":"pixelated"}}, []),
                                     " ",
-                                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"7px","lineHeight":"1.4","whiteSpace":"nowrap","overflow":"hidden","textOverflow":"clip"}}, [
+                                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"6.5px","lineHeight":"1.4","whiteSpace":"nowrap","overflow":"hidden","textOverflow":"clip"}}, [
                                         txt("", r(v, "u.name"), "")
                                       ]),
                                     " "
