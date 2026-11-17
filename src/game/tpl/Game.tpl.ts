@@ -2923,13 +2923,19 @@ export default function render(v: Vals) {
                 // the title art is 2:3, the canvas narrower: show it whole across (logo uncut), with the blurred copy behind
                 el("img", {"src": "art/title.jpg", "alt": "", style: {"position":"absolute","left":"50%","top":"34px","width":"440px","height":"660px","marginLeft":"-220px","display":"block","maskImage":"linear-gradient(transparent, #000 7%, #000 82%, transparent)","WebkitMaskImage":"linear-gradient(transparent, #000 7%, #000 82%, transparent)"}}, []),
                 " ",
-                // PLACEHOLDER logo for the new name: covers the old name painted into title.jpg until new title art exists
-                el("span", {"role": "img", "aria-label": "Hustle Heights: Street Boss", style: {"position":"absolute","left":"18px","right":"18px","top":"146px","height":"176px","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center","gap":"14px","background":"linear-gradient(#1b1030, #0b0a12)","border":"4px solid #000","outline":"3px solid #ff3fc8","boxShadow":"0 0 18px rgba(255,63,200,.55), 6px 6px 0 #000"}}, [
-                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"27px","lineHeight":"1.15","textAlign":"center","color":"#ffb43a","textShadow":"3px 3px 0 #000, -1px -1px 0 #000"}}, [
+                // Logo for the new name from the design handoff (2): a dark band hides the old name painted into title.jpg
+                el("span", {style: {"position":"absolute","left":"0","right":"0","top":"112px","height":"290px","background":"linear-gradient(rgba(20,12,36,0) 0%, #140c24 13%, #140c24 84%, rgba(20,12,36,0) 100%)"}}, []),
+                " ",
+                el("span", {"role": "img", "aria-label": "Hustle Heights: Street Boss", style: {"position":"absolute","left":"20px","right":"20px","top":"166px","display":"flex","flexDirection":"column","alignItems":"center","gap":"16px"}}, [
+                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"30px","lineHeight":"1.25","textAlign":"center","color":"#ffb43a","textShadow":"3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 0 0 18px rgba(255,61,200,.55)"}}, [
                         "HUSTLE", el("br", {}, []), "HEIGHTS"
                       ]),
-                    el("span", {style: {"padding":"6px 12px","background":"#1a1205","border":"2px solid #000","boxShadow":"inset 0 -3px 0 #c47f12","fontFamily":"'Press Start 2P', monospace","fontSize":"12px","color":"#f2e9d8","letterSpacing":"2px"}}, [
-                        "STREET BOSS"
+                    el("span", {style: {"display":"flex","alignItems":"center","gap":"10px"}}, [
+                        el("span", {style: {"width":"26px","height":"4px","background":"#ffb43a","boxShadow":"0 8px 0 #ffb43a"}}, []),
+                        el("span", {style: {"padding":"7px 12px","background":"#0b0a12","border":"3px solid #ff3dc8","boxShadow":"3px 3px 0 #000","fontFamily":"'Press Start 2P', monospace","fontSize":"13px","color":"#f2e9d8","whiteSpace":"nowrap"}}, [
+                            "STREET BOSS"
+                          ]),
+                        el("span", {style: {"width":"26px","height":"4px","background":"#ffb43a","boxShadow":"0 8px 0 #ffb43a"}}, [])
                       ])
                   ]),
                 " ",

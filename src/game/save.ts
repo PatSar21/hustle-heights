@@ -108,5 +108,7 @@ function migrate(f: SaveFile): SaveFile {
   const g = f.g;
   if (Array.isArray(g.crewLv)) while (g.crewLv.length < 5) g.crewLv.push(0); // 5th crew member
   if (Array.isArray(g.outfit)) while (g.outfit.length < 5) g.outfit.push('street');
+  // first city renamed BACKSTREET → HARBORSIDE: keep a collected album reward
+  if (g.albPaid && g.albPaid['BACKSTREET LOOT']) { g.albPaid['HARBORSIDE LOOT'] = 1; delete g.albPaid['BACKSTREET LOOT']; }
   return f;
 }
