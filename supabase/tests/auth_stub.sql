@@ -1,0 +1,8 @@
+-- Minimal stand-in for Supabase's auth schema and roles, only for testing the migration on a
+-- plain Postgres (supabase/tests/run.sh). Not used on Supabase itself.
+create role anon nologin; create role authenticated nologin;
+create schema auth;
+create table auth.users (id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+grant usage on schema auth to anon, authenticated;
+grant execute on function auth.uid() to anon, authenticated;

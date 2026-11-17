@@ -7,6 +7,7 @@
 // Cloud save and server time come later (server stage) and will build on the same JSON.
 
 import { freshBag } from './bag';
+import { now } from '../platform/clock';
 
 export const SAVE_KEY = 'bb_save';
 export const SAVE_VERSION = 1;
@@ -54,23 +55,41 @@ export function snapshot(g: Record<string, any>, saveKeys: string[]): Record<str
   return JSON.parse(JSON.stringify(out));
 }
 
-export interface SaveFile { v: number; at: number; g: Record<string, any> }
+/** at: when it was written (game clock). sat: server time of the last successful cloud sync. */
+export interface SaveFile { v: number; at: number; sat?: string; g: Record<string, any> }
 
-export function load(storage: Storage = localStorage): Record<string, any> | null {
+export function readFile(storage: Storage = localStorage): SaveFile | null {
   try {
     const raw = storage.getItem(SAVE_KEY);
     if (!raw) return null;
     const f = JSON.parse(raw) as SaveFile;
-    if (!f || typeof f !== 'object' || !f.g) return null;
-    return migrate(f).g;
+    return f && typeof f === 'object' && f.g ? migrate(f) : null;
   } catch {
     return null;
   }
 }
 
+/** Notes that the local save matches the cloud save stored at server time sat. */
+export function markSynced(sat: string, storage: Storage = localStorage) {
+  const f = readFile(storage);
+  if (!f) return;
+  f.sat = sat;
+  try { storage.setItem(SAVE_KEY, JSON.stringify(f)); } catch { /* ignore */ }
+}
+
+/** Replaces the local save with a cloud save. */
+export function writeCloud(data: Record<string, any>, version: number, sat: string, storage: Storage = localStorage) {
+  const f: SaveFile = migrate({ v: version, at: Date.parse(sat), sat, g: data });
+  storage.setItem(SAVE_KEY, JSON.stringify(f));
+}
+
+export function load(storage: Storage = localStorage): Record<string, any> | null {
+  return readFile(storage)?.g ?? null;
+}
+
 export function save(g: Record<string, any>, saveKeys: string[], storage: Storage = localStorage): boolean {
   try {
-    const f: SaveFile = { v: SAVE_VERSION, at: Date.now(), g: snapshot(g, saveKeys) };
+    const f: SaveFile = { v: SAVE_VERSION, at: now(), sat: readFile(storage)?.sat, g: snapshot(g, saveKeys) };
     storage.setItem(SAVE_KEY, JSON.stringify(f));
     return true;
   } catch {

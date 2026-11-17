@@ -11,8 +11,8 @@ Grundlage ist die Design-Übergabe v0.4 (Prototyp `Game.dc.html`, Stand 17.11.20
 | Neues Spiel und Spielstand auf dem Gerät | neu (der Prototyp startete immer im Demo-Stand und speicherte nichts) |
 | Daten löschen (Settings & Privacy) | neu, mit zweitem Tipp als Bestätigung |
 | iOS- und Android-Projekt, App-Icon, Hochformat, Vibration | eingerichtet, noch nicht auf einem Gerät gebaut |
-| Käufe (App Store / Google Play) | angebunden (cordova-plugin-purchase), Produkte müssen noch in den Stores angelegt werden, Prüfung der Belege auf dem Server fehlt |
-| Server: Cloud-Spielstand, Serverzeit, Bestenliste, Hall of Kings, Ring-Code | fehlt noch |
+| Käufe (App Store / Google Play) | angebunden (cordova-plugin-purchase), Produkte müssen noch in den Stores angelegt werden, Prüfung der Belege über den Server |
+| Server: Cloud-Spielstand, Serverzeit, Bestenliste, Hall of Kings, Ring-Code, Kaufprüfung, Löschen | Code fertig (Supabase), Projekt noch nicht angelegt, siehe [docs/Server.md](docs/Server.md) |
 | Lay Low (Prestige) | fertig: Neustart für Street Cred, Bonus, 5 Perks, Bosse bleiben |
 | Stash, Boxen, Heat Meter, alle Kauf-Inhalte | fertig (Etappe 3), Details in der Prüfliste |
 | Fünftes Crew-Mitglied | „Juno, Driver“ als Platzhalter |
@@ -48,6 +48,7 @@ ersten Store-Upload feststehen und lässt sich danach nicht mehr ändern.
 - `src/game/formulas.ts` – Kernformeln mit Tests in `tests/`.
 - `src/game/save.ts` – neues Spiel, Speichern, Laden, Löschen.
 - `src/game/bag.ts` – Stash: Items, Boxen, Heat Meter, Supply Drops.
+- `src/platform/server.ts`, `clock.ts` – Server-Anbindung und Serverzeit. `supabase/` – Datenbank und Kaufprüfung.
 - `src/platform/native.ts` – Vibration, Statusleiste, Spielstand-Kopie im nativen Speicher.
 - `src/runtime/` – kleiner Ersatz für die Laufzeit des Design-Tools.
 - `public/art/` – Pixel-Grafik aus der Übergabe (`art/px/` und UI-Bilder).

@@ -1604,7 +1604,7 @@ export default function render(v: Vals) {
                       ]),
                     " ",
                     el("span", {style: {"fontSize":"18px","lineHeight":"1.1","color":"#9b93ab"}}, [
-                        "Top 1,000 each week get a free badge. Rankings cannot be bought: shop perks are marked with a small star next to the name."
+                        "Rankings cannot be bought: shop perks are marked with a small star next to the name."
                       ]),
                     " "
                   ]),
