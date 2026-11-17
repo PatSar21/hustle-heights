@@ -7,5 +7,5 @@ DB=hh_test_$$
 createdb "$DB"
 trap 'dropdb "$DB"' EXIT
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f auth_stub.sql
-psql -q -v ON_ERROR_STOP=1 -d "$DB" -f ../migrations/20261117000000_init.sql
+for m in ../migrations/*.sql; do psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$m"; done
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -f server.test.sql 2>&1 | grep -E "FAILED|ERROR|PASSED|ok:" 

@@ -1,7 +1,8 @@
 # Server (Supabase)
 
-Stand 17.11.2026. Der Code liegt im Repo, ein Supabase-Projekt ist noch nicht angelegt.
-Ohne Server läuft das Spiel wie bisher nur auf dem Gerät (Bestenliste, Ring-Code und
+Stand 17.11.2026. Projekt **hustle-heights** (ID `aqpjnfghfvvjdiylwpir`, Region Frankfurt, kostenloser Plan)
+ist angelegt, Datenbank und Kaufprüfung sind eingespielt. Die App-Einstellungen stehen in `.env.production`
+(der „publishable key“ darf öffentlich sein). Ohne Server läuft das Spiel wie bisher nur auf dem Gerät (Bestenliste, Ring-Code und
 Kaufprüfung sind dann aus).
 
 ## Was der Server macht
@@ -20,10 +21,10 @@ Kaufprüfung sind dann aus).
 Spieler können die Tabellen nicht direkt lesen oder schreiben (Row Level Security ohne Regeln),
 nur über diese Funktionen.
 
-## Einrichten (einmalig)
+## Einrichten (einmalig, für hustle-heights erledigt bis auf Schritt 5)
 1. Projekt auf supabase.com anlegen, Region **Frankfurt (eu-central-1)**. AV-Vertrag (DPA) im Dashboard abschließen.
 2. Authentication › Sign In / Providers: **Allow anonymous sign-ins** einschalten.
-3. Datenbank: `supabase/migrations/20261117000000_init.sql` ausführen (SQL-Editor oder `npx supabase db push`).
+3. Datenbank: alle Dateien in `supabase/migrations/` der Reihe nach ausführen (SQL-Editor oder `npx supabase db push`).
 4. Edge Function: `npx supabase functions deploy verify-purchase`.
 5. Secrets für die Kaufprüfung (`npx supabase secrets set NAME=wert`):
    - Apple: `APPLE_ISSUER_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (Inhalt der .p8-Datei), `APPLE_BUNDLE_ID` (aus App Store Connect › Users and Access › Integrations › In-App Purchase)
@@ -39,6 +40,17 @@ Einrichten mit der aktuellen Doku abgleichen.
 - `tests/sync.test.ts` prüft die Regel „neuester Stand gewinnt“.
 - Die Kaufprüfung bei Apple und Google ist noch nicht gegen die echten Schnittstellen getestet. Das
   geht erst mit den Store-Konten und einem Testkauf (TestFlight / Play interner Test).
+
+## Am echten Server geprüft (17.11.2026)
+- Tabellen mit Row Level Security, direkter Zugriff für Spieler gesperrt
+- Ablauf als angemeldeter Spieler (in einer Test-Transaktion, danach zurückgerollt): Start, Speichern,
+  Laden, Bestenliste beitreten, eigener Rang, kein Ring vor Boss 36, unmögliches Tempo kommt nicht
+  auf die Liste, Löschen entfernt Konto und Daten
+- Sicherheitsprüfung von Supabase: verbleibende Hinweise sind gewollt (Tabellen ohne Regeln, Spieler
+  dürfen die Spielfunktionen aufrufen)
+- Noch nicht geprüft: die anonyme Anmeldung über das Netz (aus meiner Umgebung ist supabase.co
+  gesperrt) und die Kaufprüfung (braucht die Secrets aus Schritt 5). Das geht mit dem ersten
+  App-Build auf dem Mac.
 
 ## Bekannte Grenzen
 - Das Konto hängt an der Installation. Neues Handy oder App gelöscht = neues Konto. Abhilfe:
