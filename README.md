@@ -38,8 +38,8 @@ npx cap open ios       # öffnet Xcode, dort Gerät wählen und ▶
 npx cap open android   # öffnet Android Studio, dort Gerät wählen und ▶
 ```
 
-Die App-ID ist `de.sarpendigital.hustleheights` (iOS und Android gleich, `capacitor.config.ts`).
-`com.hustleheights.game` war bei Apple schon vergeben. Nach dem ersten Store-Upload lässt sie sich nicht mehr ändern.
+Die App-ID ist `com.hustleheights.game` (iOS und Android gleich, `capacitor.config.ts`), so auch in App Store Connect.
+Nach dem ersten Store-Upload lässt sie sich nicht mehr ändern.
 
 ## Aufbau
 

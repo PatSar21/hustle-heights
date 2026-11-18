@@ -1,4 +1,4 @@
-package de.sarpendigital.hustleheights;
+package com.hustleheights.game;
 
 import com.getcapacitor.BridgeActivity;
 

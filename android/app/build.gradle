@@ -7,10 +7,10 @@ def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
 
 android {
-    namespace = "de.sarpendigital.hustleheights"
+    namespace = "com.hustleheights.game"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "de.sarpendigital.hustleheights"
+        applicationId "com.hustleheights.game"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
