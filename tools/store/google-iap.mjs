@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { createSign } from 'node:crypto';
 
-const PKG = 'com.hustleheights.game';
+const PKG = 'de.sarpendigital.hustleheights';
 const file = (process.env.GOOGLE_SA_FILE || '').replace(/^~/, process.env.HOME);
 if (!file) { console.error('Set GOOGLE_SA_FILE.'); process.exit(1); }
 const sa = JSON.parse(readFileSync(file, 'utf8'));

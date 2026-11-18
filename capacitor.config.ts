@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// appId chosen by Patrick on 2026-11-17. It cannot be changed once the app is published.
+// appId chosen by Patrick on 2026-11-18 (com.hustleheights.game was taken at Apple). It cannot be changed once the app is published.
 const config: CapacitorConfig = {
-  appId: 'com.hustleheights.game',
+  appId: 'de.sarpendigital.hustleheights',
   appName: 'Hustle Heights',
   webDir: 'dist',
   backgroundColor: '#0b0a12',

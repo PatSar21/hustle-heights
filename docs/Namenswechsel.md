@@ -16,7 +16,7 @@ Stand 2026-11-17, Branch `name-street-boss`. Grund: Die Design-Übergabe (Rechts
 ## War schon „Hustle Heights“
 
 - App-Name auf dem Handy (iOS `CFBundleDisplayName`, Android `app_name`), `capacitor.config.ts`, Seitentitel `index.html`
-- App-ID `com.hustleheights.game`, Supabase-Projekt `hustle-heights`, Repo `hustle-heights`
+- App-ID: jetzt `de.sarpendigital.hustleheights` (`com.hustleheights.game` war bei Apple vergeben), Supabase-Projekt `hustle-heights`, Repo `hustle-heights`
 
 ## Noch offen
 

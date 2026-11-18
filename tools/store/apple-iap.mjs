@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { createSign } from 'node:crypto';
 
-const BUNDLE = 'com.hustleheights.game';
+const BUNDLE = 'de.sarpendigital.hustleheights';
 const TERRITORY = 'DEU'; // base price in euros; Apple fills the other countries
 const { ASC_ISSUER, ASC_KEY_ID, ASC_KEY_FILE } = process.env;
 if (!ASC_ISSUER || !ASC_KEY_ID || !ASC_KEY_FILE) { console.error('Set ASC_ISSUER, ASC_KEY_ID and ASC_KEY_FILE.'); process.exit(1); }
