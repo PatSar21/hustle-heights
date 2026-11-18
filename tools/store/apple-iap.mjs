@@ -5,7 +5,7 @@
 //     node tools/store/apple-iap.mjs check      # only signs in and finds the app
 //     node tools/store/apple-iap.mjs create     # creates what is missing (name, type, en-US text, price)
 //
-// Safe to run again: products that exist already are skipped (only a missing price is added).
+// Safe to run again: products that exist already are not created twice; a missing en-US text or price is added.
 // API reference: https://developer.apple.com/documentation/appstoreconnectapi (check there if a call fails).
 import { readFileSync } from 'node:fs';
 import { createSign } from 'node:crypto';
@@ -57,10 +57,16 @@ for (const p of products) {
     iap = (await api('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases',
       attributes: { name: p.name, productId: p.productId, inAppPurchaseType: p.type },
       relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
+    made++; console.log(`+ ${p.productId}`);
+  }
+  // en-US text: also added to a purchase that exists already without it (e.g. after an aborted run)
+  let hasText = false;
+  try { hasText = (await all(`/v2/inAppPurchases/${iap.id}/inAppPurchaseLocalizations`)).some((l) => l.attributes.locale === 'en-US'); } catch { /* treat as missing */ }
+  if (!hasText) {
     await api('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations',
       attributes: { locale: 'en-US', name: p.name, description: p.descriptionEn },
       relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iap.id } } } } });
-    made++; console.log(`+ ${p.productId}`);
+    console.log(`  en-US text ${p.productId}`);
   }
   // price: skip if a schedule exists already
   let hasPrice = false;
