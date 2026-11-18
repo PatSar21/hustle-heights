@@ -55,7 +55,7 @@ for (const p of products) {
   let iap = existing.get(p.productId);
   if (!iap) {
     iap = (await api('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases',
-      attributes: { name: p.name, productId: p.productId, inAppPurchaseType: p.type, familySharable: false },
+      attributes: { name: p.name, productId: p.productId, inAppPurchaseType: p.type },
       relationships: { app: { data: { type: 'apps', id: app.id } } } } })).data;
     await api('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations',
       attributes: { locale: 'en-US', name: p.name, description: p.descriptionEn },
