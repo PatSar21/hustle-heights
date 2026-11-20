@@ -50,7 +50,7 @@ export default function render(v: Vals) {
                   ]),
                 " ",
                 el("span", {style: {"fontSize":"24px","lineHeight":"1","color":"#6fd3ff"}}, [
-                    "1,240"
+                    txt("", r(v, "gemsText"), "")
                   ]),
                 " "
               ]),
