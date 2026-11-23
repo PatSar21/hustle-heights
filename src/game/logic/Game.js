@@ -10,6 +10,8 @@ import { Capacitor } from '@capacitor/core';
 var STORE_NAME = Capacitor.getPlatform() === 'android' ? 'Google Play Store' : 'App Store'; // PORT
 import { initStore, storeAvailable, buy as buyIap, restore as restoreIap } from '../../platform/store';
 import { freshState, load as loadSave, save as writeSave, wipe as wipeSave } from '../save';
+import { now as clockNow } from '../../platform/clock';
+import { serverConfigured, serverOnline, serverHello, pushSave, boardTop, setBoard, claimRing, setHall, deleteAccount, verifyPurchase } from '../../platform/server';
 import { ensureBag, active as bagOn, tick as bagTick, addItem, addBox, openBox, supplyDrops } from '../bag';
 
 var W = 130, H = 168, SC = 3;
@@ -433,7 +435,7 @@ class Component extends DCLogic {
   dist() { var f = this.g.floor; for (var i = 0; i < DIST.length; i++) if (f >= DIST[i].from && f <= DIST[i].to) return DIST[i]; return DIST[0]; }
   bounds() { var d = this.dist().id; return { x0: 26, x1: d === 'docks' ? 104 : 118, y0: 50, y1: d === 'docks' ? 156 : 162 }; }
   glob() { return Math.pow(1.25, this.g.bossLv - 1); }
-  addIntel(n) { var g = this.g, d = new Date().toDateString(); if (g.intelDay !== d) { g.intelDay = d; g.intelToday = 0; } var a = Math.max(0, Math.min(n, INTEL_CAP - g.intelToday)); g.intelToday += a; g.intel += a; return a; }
+  addIntel(n) { var g = this.g, d = new Date(clockNow()).toDateString(); /* PORT: server time */ if (g.intelDay !== d) { g.intelDay = d; g.intelToday = 0; } var a = Math.max(0, Math.min(n, INTEL_CAP - g.intelToday)); g.intelToday += a; g.intel += a; return a; }
   heistReq() {
     var g = this, G = this.g, L = G.bossLv, nF = Math.ceil(L * 10 / 3), rows = [], third = L % 3, k = TIERS[lootIdx(nF)], need = intelNeed(L), crewNeed = 3 * L, crewHave = G.crewLv.reduce(function (a, b) { return a + b; }, 0), lootNeed = 20 * L;
     rows.push({ ok: G.maxFloor >= nF, t: 'Blueprint: reach floor ' + nF, p: Math.min(1, G.maxFloor / nF), v: G.maxFloor + ' / ' + nF });
@@ -507,7 +509,7 @@ class Component extends DCLogic {
     if (f > g.maxFloor) g.maxFloor = f;
   }
   componentDidMount() {
-    if (this.live) initStore({ deliver: (id, tx) => this.deliverIap(id, tx), prices: (p) => { this.iapPrices = p; } }); // PORT: real purchases
+    if (this.live) initStore({ verify: verifyPurchase, deliver: (id, tx) => this.deliverIap(id, tx), prices: (p) => { this.iapPrices = p; } }); // PORT: real purchases
     var cv = this.canvasRef.current; if (!cv) return; var self0 = this;
     [['alley', 'art/px/bg-alley.png'], ['docks', 'art/docks.png'], ['casino', 'art/px/bg-casino.png'], ['rooftop', 'art/px/bg-rooftop.png'], ['mall', 'art/px/bg-mall.png'], ['diamond', 'art/px/bg-diamond.png'], ['bank', 'art/px/bg-bank.png'], ['museum', 'art/px/bg-museum.png'], ['exchange', 'art/px/bg-exchange.png'], ['airfield', 'art/px/bg-airfield.png'], ['penthouse', 'art/px/bg-penthouse.png'], ['spire', 'art/px/bg-spire.png']].forEach(function (p) { if (!BGIMG[p[0]]) { var im = new Image(); im.src = p[1]; BGIMG[p[0]] = im; } var im2 = BGIMG[p[0]]; if (!im2.complete) im2.addEventListener('load', function () { self0.gcache = {}; }); });
     TIERS.slice(16).forEach(function (k) { imgSpr(k); });
@@ -527,9 +529,9 @@ class Component extends DCLogic {
     var live = !this.props.screen && !this.props.district && !this.props.away && !this.props.tutorial;
     if (this.props.away) { var cdKeep = this.g.bossCd; this.checkAway(this.props.away * 60); this.g.bossCd = cdKeep; if (this.g.away) { this.g.away.bossReady = false; this.g.away.bossLeft = cdKeep || 0; } }
     if (!live) return;
-    if (last) this.checkAway((Date.now() - last) / 1000);
-    this.trackSeen(); this.seenT = setInterval(() => this.trackSeen(), 5000); this.onHide = () => this.trackSeen(); window.addEventListener('pagehide', this.onHide);
-    this.onVis = () => { if (document.hidden) { this.trackSeen(); } else { var l = 0; try { l = +localStorage.getItem('bb_lastSeen') || 0; } catch (e) {} if (l) this.checkAway((Date.now() - l) / 1000); this.trackSeen(); } };
+    if (last) this.checkAway((clockNow() - last) / 1000);
+    this.trackSeen(); this.seenT = setInterval(() => this.trackSeen(), 5000); this.onHide = () => this.trackSeen(true); window.addEventListener('pagehide', this.onHide);
+    this.onVis = () => { if (document.hidden) { this.trackSeen(true); } else { var l = 0; try { l = +localStorage.getItem('bb_lastSeen') || 0; } catch (e) {} if (l) this.checkAway((clockNow() - l) / 1000); this.trackSeen(); } };
     document.addEventListener('visibilitychange', this.onVis);
   }
   offRate() { var g = this.g, night = g.outfit && Object.keys(g.outfit).some(function (k) { return g.outfit[k] === 'night'; }); return this.crewDmg() / this.crewInt() * this.crewN() * .9 * (CAF(g.floor) / HPF(g.floor)) * this.cashMul() * 0.5 * (night ? 2 : 1) * (1 + .05 * crL(g, 'lamp')); }
@@ -541,7 +543,16 @@ class Component extends DCLogic {
     g.away = { sec: sec, used: used, cap: cap, cash: cash, loot: loot, intel: Math.floor(used / 240), bossReady: cd0 > 0 && g.bossCd === 0, bossLeft: g.bossCd, done: false };
     this.forceUpdate();
   }
-  trackSeen() { try { localStorage.setItem('bb_lastSeen', String(Date.now())); } catch (e) {} if (this.live && !this.wiped && writeSave(this.g, SAVE_KEYS)) mirrorSave(); } // PORT: also writes the save game
+  trackSeen(push) { try { localStorage.setItem('bb_lastSeen', String(clockNow())); } catch (e) {} if (this.live && !this.wiped && writeSave(this.g, SAVE_KEYS)) { mirrorSave(); this.cloudPush(push); } } // PORT: also writes the save game
+  // PORT: cloud save, at most once a minute and whenever the app goes to the background.
+  cloudPush(force) {
+    if (!serverOnline() || this.wiped || this.g.chal) return; var t = Date.now(); if (!force && t - (this._pushT || 0) < 60000) return; this._pushT = t; var self = this;
+    pushSave(this.boardStats()).then(function (r) { if (r === 'reload' && !self.wiped) { self.wiped = true; self.toast('Loading the newer save from your other device…'); self.forceUpdate(); setTimeout(function () { location.reload(); }, 1200); } });
+  }
+  completion() { var g = this.g, beaten = g.bossLv - 1, albN = TIERS.slice(0, 48).filter(function (k) { return (g.goods[k] || 0) > 0; }).length + beaten; return Math.round((Math.min(g.maxFloor, 120) / 120 * 25 + beaten / 36 * 30 + Object.keys(g.ownO).length / 7 * 15 + Math.min(g.lvl, 60) / 60 * 15 + albN / 84 * 15) * 10) / 10; }
+  boardStats() { var g = this.g, o = g.owned || {}; return { maxFloor: g.maxFloor, beaten: g.bossLv - 1, prestige: Math.round((g.cred || 0) * 1.5), completion: this.completion(), paid: Object.keys(o).some(function (k) { return o[k] && k !== 'ring'; }), crew: 'vinnie', outfit: g.outfit[0] }; }
+  // PORT: real leaderboard from the server. RK index 0 = fastest finish, 1 = prestige, 2 = completion.
+  loadBoard(i) { var self = this, kind = ['finish', 'prestige', 'completion'][i]; if (!serverOnline() || !kind) return; this.boards = this.boards || {}; if (this.boards[kind] && Date.now() - this.boards[kind].t < 30000) return; this.boards[kind] = { t: Date.now(), rows: (this.boards[kind] || {}).rows || null, me: null }; boardTop(kind).then(function (b) { self.boards[kind] = { t: Date.now(), rows: b.rows, me: b.me }; self.forceUpdate(); }).catch(function () { self.boards[kind].t = 0; }); }
   componentWillUnmount() { if (this.onSet) window.removeEventListener('bbset', this.onSet); clearInterval(this.musT); clearInterval(this.seenT); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); clearInterval(this.raf); window.removeEventListener('pointerup', this.onUp); window.removeEventListener('blur', this.onUp); }
   componentDidUpdate() {
     var tab = this.state.tab; if (this._lastTab !== tab) { this._lastTab = tab; if (this.pageRef.current) this.pageRef.current.scrollTop = tab === 'tower' ? Math.max(0, (this._towerOff || 0) - 180) : 0; }
@@ -688,7 +699,7 @@ class Component extends DCLogic {
     if (it.grant) return it.grant(g, this);
     if (it.perks) { it.perks.forEach(function (p) { g.owned[p] = true; }); g.gems += it.bonus || 0; return it.n + ' active forever' + (it.bonus ? ', +' + it.bonus + ' diamonds.' : '.'); }
     var B = ensureBag(g);
-    if (it.founder) { g.owned.founder = true; g.gems += 3500; addBox(B, 'gold', 4); addBox(B, 'vault', 25); g.dropAt = g.founderAt = Date.now(); return 'Welcome, Founder. +3,500 diamonds, 4 Gold Boxes, 25 Vault Boxes and all Founder perks.'; }
+    if (it.founder) { g.owned.founder = true; g.gems += 3500; addBox(B, 'gold', 4); addBox(B, 'vault', 25); g.dropAt = g.founderAt = clockNow(); return 'Welcome, Founder. +3,500 diamonds, 4 Gold Boxes, 25 Vault Boxes and all Founder perks.'; }
     if (it.deal) { g.owned.deal = true; g.gems += 225; addBox(B, 'street', 20); addBox(B, 'vault', 10); return '+225 diamonds, 20 Street Boxes, 10 Vault Boxes.'; }
     if (it.id === 'kit') { addItem(B, 'id', 5); addItem(B, 'phone', 5); addItem(B, 'charm', 3); return 'Fake ID ×5, Burner Phone ×5 and Lucky Charm ×3 are in your Stash.'; }
     if (it.id === 'haul') { addBox(B, 'street', 10); addBox(B, 'vault', 2); return '10 Street Boxes and 2 Vault Boxes are in your Stash.'; }
@@ -758,7 +769,7 @@ class Component extends DCLogic {
     }
     if (g.shake > 0) g.shake -= dt; if (g.freeCd > 0) g.freeCd = Math.max(0, g.freeCd - dt); if (g.bossCd > 0) g.bossCd = Math.max(0, g.bossCd - dt); if (!this.tr('c3')) { g.tipT -= dt; if (g.tipT <= 0) { g.tipT = 1800; var pool = TIERS.slice(0, lootIdx(g.maxFloor) + 2).filter(function (k) { return k !== g.tip; }); g.tip = pool[Math.floor(Math.random() * pool.length)]; this.toast('New Hot Tip: ' + INFO[g.tip].n + ' drops ×2.'); } } if (g.toastT > 0) { g.toastT -= dt; if (g.toastT <= 0) g.toast = null; } g.buff = Math.max(0, g.buff - dt);
     bagTick(g.bag, dt); if (g.fast > 0) g.fast = Math.max(0, g.fast - dt); if (g.fastCd > 0) g.fastCd = Math.max(0, g.fastCd - dt); // PORT: Stash timers, Founder's Firecracker
-    if (this.live && g.owned.founder) { g.dropT = (g.dropT || 0) - dt; if (g.dropT <= 0) { g.dropT = 5; var nd = supplyDrops(g, g.bag, Date.now()); if (nd) { g.dropsGot = (g.dropsGot || 0) + nd; this.toast('Supply drop' + (nd > 1 ? ' ×' + nd : '') + ': +' + 20 * nd + ' diamonds, ' + nd + ' Street Box' + (nd > 1 ? 'es' : '') + ', ' + nd + ' Fake ID.'); this.trackSeen(); } } }
+    if (this.live && g.owned.founder) { g.dropT = (g.dropT || 0) - dt; if (g.dropT <= 0) { g.dropT = 5; var nd = supplyDrops(g, g.bag, clockNow()); if (nd) { g.dropsGot = (g.dropsGot || 0) + nd; this.toast('Supply drop' + (nd > 1 ? ' ×' + nd : '') + ': +' + 20 * nd + ' diamonds, ' + nd + ' Street Box' + (nd > 1 ? 'es' : '') + ', ' + nd + ' Fake ID.'); this.trackSeen(); } } }
     g.gads.forEach(function (G) { var mx = self.gadMax(G.id); if (G.ch < mx) { G.rt += dt * (g.owned.founder ? 1.1 : 1); if (G.rt >= G.rec) { G.ch++; G.rt = 0; } } else G.rt = 0; });
     if (g.chal) { var CC = g.chal.c; g.chal.t += dt;
       if ((CC.floor && g.maxFloor >= CC.floor) || (CC.boss && g.bossLv - 1 >= CC.boss)) { this.endChal(true); return; }
@@ -996,10 +1007,10 @@ class Component extends DCLogic {
     v.statsObj = { mps: v.incomeText ? v.incomeText.replace(' / sec', '') : '', gems: num(g.gems), comp: v.compText || '', bosses: (g.bossLv - 1) + ' / 36', bossPct: Math.round((g.bossLv - 1) / 36 * 100) + '%', floor: g.maxFloor + ' / 120', cred: v.presNow || ('+' + Math.round((g.cred || 0) * 1.5) + ' %'), crew: this.crewN() + ' / 5', play: hm2(g.t), away: g.away ? hm2(g.away.sec) : 'first visit', founder: !!g.owned.founder, fSince: g.founderAt ? new Date(g.founderAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—', fDrops: num(g.dropsGot || 0), fFast: num(g.fastN || 0) };
     v.isAlbum = this.state.tab === 'album';
     if (v.isAlbum || this.state.tab === 'more') {
-      var tot = 0, got = 0, mkSet = function (n, col, list, bonus) { var have = list.filter(function (x) { return x.ok; }).length; tot += list.length; got += have; var full = have === list.length; g.albPaid = g.albPaid || {}; if (full && !g.albPaid[n]) { g.albPaid[n] = 1; var gem = { 'BACKSTREET LOOT': 100, 'UPTOWN LOOT': 250, 'SKYLINE LOOT': 500 }[n] || 0; g.gems += gem; self.toast(n + ' complete: ' + (gem ? '+' + gem + ' diamonds.' : 'gold frame unlocked.')); } return { n: n, col: col, have: have + ' / ' + list.length, rew: full ? '✓ ' + bonus : bonus, rcol: full ? '#5be37a' : '#6b6178', items: list.map(function (x) { return { n: x.ok ? x.n : '???', img: x.img, fit: x.fit, bd: x.ok ? col : '#211c2b', flt: x.ok ? 'none' : 'brightness(0) opacity(.35)' }; }) }; };
+      var tot = 0, got = 0, mkSet = function (n, col, list, bonus) { var have = list.filter(function (x) { return x.ok; }).length; tot += list.length; got += have; var full = have === list.length; g.albPaid = g.albPaid || {}; if (full && !g.albPaid[n]) { g.albPaid[n] = 1; var gem = { 'HARBORSIDE LOOT': 100, 'UPTOWN LOOT': 250, 'SKYLINE LOOT': 500 }[n] || 0; g.gems += gem; self.toast(n + ' complete: ' + (gem ? '+' + gem + ' diamonds.' : 'gold frame unlocked.')); } return { n: n, col: col, have: have + ' / ' + list.length, rew: full ? '✓ ' + bonus : bonus, rcol: full ? '#5be37a' : '#6b6178', items: list.map(function (x) { return { n: x.ok ? x.n : '???', img: x.img, fit: x.fit, bd: x.ok ? col : '#211c2b', flt: x.ok ? 'none' : 'brightness(0) opacity(.35)' }; }) }; };
       var lootOf = function (a, b) { return TIERS.slice(a, b).map(function (k) { return { n: INFO[k] ? INFO[k].n : k, img: 'art/px/loot/' + k + '.png', fit: 'contain', ok: (g.goods[k] || 0) > 0 || (g.seen && g.seen[k]) }; }); };
       var bossOf = function (a, b) { return BNAMES.slice(a, b).map(function (n, i) { return { n: n, img: BART[a + i], fit: 'cover', ok: g.bossLv - 1 > a + i }; }); };
-      v.albSets = [mkSet('BACKSTREET LOOT', '#ffb43a', lootOf(0, 16), '+100 diamonds'), mkSet('UPTOWN LOOT', '#6fd3ff', lootOf(16, 32), '+250 diamonds'), mkSet('SKYLINE LOOT', '#ff5fa8', lootOf(32, 48), '+500 diamonds'), mkSet('BOSSES', '#ff6b6b', bossOf(0, 36), 'Gold frame')];
+      v.albSets = [mkSet('HARBORSIDE LOOT', '#ffb43a', lootOf(0, 16), '+100 diamonds'), mkSet('UPTOWN LOOT', '#6fd3ff', lootOf(16, 32), '+250 diamonds'), mkSet('SKYLINE LOOT', '#ff5fa8', lootOf(32, 48), '+500 diamonds'), mkSet('BOSSES', '#ff6b6b', bossOf(0, 36), 'Gold frame')];
       v.albPct = Math.round(got / tot * 100) + ' %'; v.albShort = got + ' of ' + tot + ' found';
     }
     v.goAlbum = function () { self.setTab('album'); };
@@ -1022,8 +1033,19 @@ class Component extends DCLogic {
     v.lbOn = !!g.lbOn; v.lbOff = !g.lbOn;
     v.lbAgeNote = age === 'u16' ? 'You are under 16, so a parent has to agree first.' : 'You can play the whole game without joining.';
     v.lbJoinLabel = age === 'u16' ? 'A PARENT AGREES · JOIN' : 'JOIN WITH A NICKNAME'; v.lbJoinBg = '#6fd3ff'; v.lbJoinFg = '#0b0a12';
-    v.lbJoin = function () { g.lbOn = true; self.toast('You joined. Nickname: ' + (g.nick || 'Boss-4821') + '.'); self.forceUpdate(); };
-    v.lbLeave = function () { g.lbOn = false; self.toast('You left. Your entry was deleted.'); self.forceUpdate(); };
+    // PORT: joining and leaving goes through the server. The nickname is generated (Boss-1234).
+    v.lbJoin = function () {
+      if (!self.live) { g.lbOn = true; self.toast('You joined. Nickname: ' + (g.nick || 'Boss-4821') + '.'); self.forceUpdate(); return; }
+      if (!serverOnline()) { self.toast('The leaderboard needs a connection. Try again online.'); self.forceUpdate(); return; }
+      var tries = 0, go = function () { var nick = g.nick || 'Boss-' + (1000 + Math.floor(Math.random() * 9000)); setBoard(true, nick).then(function (r) { if (r.ok) { g.nick = r.nick; g.lbOn = true; self.boards = {}; self.trackSeen(true); self.toast('You joined. Nickname: ' + r.nick + '.'); } else if (r.error === 'taken' && tries++ < 5) { g.nick = null; go(); return; } else self.toast('Could not join right now.'); self.forceUpdate(); }).catch(function () { self.toast('Could not join right now.'); self.forceUpdate(); }); };
+      go();
+    };
+    v.lbLeave = function () {
+      if (self.live && !serverOnline()) { self.toast('Leaving needs a connection. Try again online.'); self.forceUpdate(); return; }
+      var done = function () { g.lbOn = false; self.boards = {}; self.trackSeen(); self.toast('You left. Your entry was deleted.'); self.forceUpdate(); };
+      if (!self.live) { done(); return; }
+      setBoard(false).then(done).catch(function () { self.toast('Could not leave right now.'); self.forceUpdate(); });
+    };
     var on = function (b) { return { v: b ? 'ON' : 'OFF', bg: b ? '#5be37a' : '#211c2b', fg: b ? '#0b0a12' : '#9b93ab' }; };
     var tg = function (key, def) { return function () { setPut(key, !setGet(key, def)); self.syncSet(); if (key === 'snd' && g.snd) self.sfx('buy'); self.toast((key === 'mus' ? 'Music' : key === 'snd' ? 'Sound' : key === 'vib' ? 'Vibration' : key === 'calm' ? 'Calm mode' : 'Big numbers') + (setGet(key, def) ? ' on.' : ' off.')); self.forceUpdate(); }; };
     var onv = function (key, def) { return setGet(key, def); };
@@ -1036,7 +1058,7 @@ class Component extends DCLogic {
       Object.assign({ n: 'REPLAY TUTORIAL', d: "Lou's 5 tips on the Hustle floor", op: 1, go: function () { g.tut = 0; self.setTab('hustle'); } }, { v: 'GO', bg: '#211c2b', fg: '#d6cde3' }),
       Object.assign({ n: 'AGE GROUP', d: age === 'adult' ? '18 or older' : age === 'u18' ? '16 or 17' : 'Under 16', op: 1, go: function () { self.toast('To change this, a parent resets it in the phone’s family settings.'); self.forceUpdate(); } }, { v: 'SET', bg: '#211c2b', fg: '#d6cde3' }),
       Object.assign({ n: 'LEADERBOARD', d: 'Nickname, best floor, prestige %', op: 1, go: function () { if (g.lbOn) v.lbLeave(); else self.setTab('ranks'); } }, on(!!g.lbOn)),
-      Object.assign({ n: 'DELETE ALL MY DATA', d: 'Save game, leaderboard entry, settings', op: 1, go: function () { /* PORT: real delete with a second tap as confirm */ var now = Date.now(); if (self._delArm && now - self._delArm < 5000) { self.wiped = true; wipeSave(); removeMirroredSave(); setTimeout(function () { location.reload(); }, 300); return; } self._delArm = now; self.toast('Tap DELETE again within 5 sec to wipe your save, settings and leaderboard entry.'); self.forceUpdate(); } }, { v: 'DELETE', bg: '#2a0d10', fg: '#ff8f8f' })
+      Object.assign({ n: 'DELETE ALL MY DATA', d: 'Save game, leaderboard entry, settings', op: 1, go: function () { /* PORT: real delete with a second tap as confirm */ var now = Date.now(); if (self._delArm && now - self._delArm < 5000) { self._delArm = 0; if (serverConfigured() && !serverOnline()) { self.toast('Deleting needs a connection, so your server data goes too. Try again online.'); self.forceUpdate(); return; } deleteAccount().then(function (ok) { if (!ok) { self.toast('The server did not answer. Nothing was deleted. Try again.'); self.forceUpdate(); return; } self.wiped = true; wipeSave(); removeMirroredSave(); setTimeout(function () { location.reload(); }, 300); }); return; } self._delArm = now; self.toast('Tap DELETE again within 5 sec to wipe your save, settings and leaderboard entry.'); self.forceUpdate(); } }, { v: 'DELETE', bg: '#2a0d10', fg: '#ff8f8f' })
     ];
     return v;
   }
@@ -1096,7 +1118,7 @@ class Component extends DCLogic {
     var packRows = PACKS.map(function (p) { return { icon: iconURL(p.icon, 3), n: p.n, d: p.d, price: p.price, col: p.col, go: function () { self.openSheet(p); } }; });
     var megaRows = MEGA.map(function (m) { var it = Object.assign({ d: m.items.join(' · '), icon: m.i1, col: '#ffd36a' }, m); return { i1: iconURL(m.i1, 3), i2: iconURL(m.i2, 3), n: m.n, v: m.v, price: m.price, items: m.items.map(function (x) { return { x: x }; }), go: function () { self.openSheet(it); } }; });
     var itemRows = SHOP.items.map(function (i) { return { icon: iconURL(i.icon, 3), n: i.n, cost: i.cost, col: i.col, costCol: g.gems >= i.cost ? '#bdeeff' : '#ff6b6b', go: function () { self.openSheet(i); } }; });
-    var CITIES = [{ n: 'BACKSTREET', f0: 1, f1: 40, b: 12, col: '#ffb43a', img: 'art/px/bg-alley.png' }, { n: 'UPTOWN', f0: 41, f1: 80, b: 24, col: '#6fd3ff', img: 'art/px/bg-casino.png' }, { n: 'SKYLINE', f0: 81, f1: 120, b: 36, col: '#ff5fa8', img: 'art/px/bg-rooftop.png' }];
+    var CITIES = [{ n: 'HARBORSIDE', f0: 1, f1: 40, b: 12, col: '#ffb43a', img: 'art/px/bg-alley.png' }, { n: 'UPTOWN', f0: 41, f1: 80, b: 24, col: '#6fd3ff', img: 'art/px/bg-casino.png' }, { n: 'SKYLINE', f0: 81, f1: 120, b: 36, col: '#ff5fa8', img: 'art/px/bg-rooftop.png' }];
     var bossDone = g.bossLv - 1, finPct = Math.min(100, (Math.min(g.maxFloor, 120) / 120 * 50 + bossDone / 36 * 50));
     
     var readyN = 0; for (var q = 1; q <= g.bossLv - 1; q++) if (!g.claimed[q]) readyN++;
@@ -1117,7 +1139,11 @@ class Component extends DCLogic {
     var roadRows = ROAD.map(function (r, i) { var done = r[0] <= beaten, next = r[0] === g.bossLv; return { lv: r[0], n: r[1], d: r[2], st: done ? 'DONE' : next ? 'NEXT' : '', stCol: done ? '#5be37a' : '#ffb43a', dotBg: done ? '#1a2a1f' : next ? '#2a0d10' : '#14111c', dotBd: done ? '#5be37a' : next ? '#ff4d4d' : '#3a3047', dotFg: done ? '#5be37a' : next ? '#ff6b6b' : '#6b6178', lineCol: done ? '#2c8a45' : '#2a2533', bg: next ? '#1c0c10' : '#17141f', bd: next ? '#ff4d4d' : '#3a3047', op: done || next ? 1 : .6 }; });
     var credGain = this.credGain();
     var albN = TIERS.slice(0, 48).filter(function (k) { return (g.goods[k] || 0) > 0; }).length + beaten; var comp = Math.round((Math.min(g.maxFloor, 120) / 120 * 25 + beaten / 36 * 30 + Object.keys(g.ownO).length / 7 * 15 + Math.min(g.lvl, 60) / 60 * 15 + albN / 84 * 15) * 10) / 10;
-    var rkData = RK[st.rk], rkRows = rkData.rows.map(function (r, i) { var top = i < 3; return { rank: i + 1, rs: top ? '12px' : '9px', rc: ['#ffd36a', '#d6dae4', '#e0a86e'][i] || '#9b93ab', icon: charURL(r[2], 2, r[3]), name: r[0], sub: r[4], v: r[1], vc: top ? '#ffd36a' : '#f2e9d8', bg: top ? '#1a1205' : '#17141f', bd: top ? '#6a4a12' : '#3a3047' }; });
+    // PORT: live game shows the server's list; the prototype's example rows stay for the design preview.
+    var rkSrc = RK[st.rk].rows, rkLive = null;
+    if (this.live) { if (tab === 'ranks') this.loadBoard(st.rk); var bk = (this.boards || {})[['finish', 'prestige', 'completion'][st.rk]]; rkLive = bk || null;
+      rkSrc = ((bk && bk.rows) || []).map(function (r) { return [r.nick, st.rk === 0 ? r.finish_days + ' d' : st.rk === 1 ? '+' + num(r.prestige) + ' %' : Number(r.completion).toFixed(1) + ' %', CREW.some(function (C) { return C.id === r.crew; }) ? r.crew : 'vinnie', OUTFITS[r.outfit] ? r.outfit : 'street', st.rk === 0 ? (r.paid ? '★ perks' : 'no purchases') : 'Floor ' + r.max_floor]; }); }
+    var rkData = { rows: rkSrc }, rkRows = rkData.rows.map(function (r, i) { var top = i < 3; return { rank: rkLive && rkLive.rows ? rkLive.rows[i].rank : i + 1, rs: top ? '12px' : '9px', rc: ['#ffd36a', '#d6dae4', '#e0a86e'][i] || '#9b93ab', icon: charURL(r[2], 2, r[3]), name: r[0], sub: r[4], v: r[1], vc: top ? '#ffd36a' : '#f2e9d8', bg: top ? '#1a1205' : '#17141f', bd: top ? '#6a4a12' : '#3a3047' }; });
     var won = B && B.state === 'won';
 
     return {
@@ -1174,8 +1200,8 @@ class Component extends DCLogic {
       isRanks: tab === 'ranks', compText: comp.toFixed(1) + ' %', compPct: comp + '%',
       presNow: '+' + Math.round(g.cred * 1.5) + ' %', presNext: '+' + Math.round((g.cred + credGain) * 1.5) + ' %', presNowW: Math.min(100, g.cred * 1.5 / 3) + '%', presNextW: Math.min(100, (g.cred + credGain) * 1.5 / 3) + '%', runReady: Math.min(100, Math.round(beaten / 8 * 100)) + ' %',
       rkTabs: RK.map(function (k, i) { var on = st.rk === i; return { n: k.n, bg: on ? '#121a24' : '#14111c', bd: on ? '#6fd3ff' : '#3a3047', fg: on ? '#bdeeff' : '#9b93ab', go: function () { self.setState({ rk: i }); } }; }),
-      rkScopes: ['Global', 'Friends', 'Germany'].map(function (n, i) { var on = st.rs === i; return { n: n, bd: on ? '#6fd3ff' : 'transparent', fg: on ? '#f2e9d8' : '#9b93ab', go: function () { self.setState({ rs: i }); } }; }),
-      rkNote: RK[st.rk].note, rkRows: rkRows, meRank: st.rk === 0 ? '—' : '#' + RK[st.rk].me[st.rs], meIcon: charURL('vinnie', 2, g.outfit[0]), meSub: 'Boss ' + beaten + ' · ' + comp.toFixed(1) + ' % complete', meV: RK[st.rk].mine(g, comp, credGain),
+      rkScopes: (this.live ? ['Global'] : ['Global', 'Friends', 'Germany']).map(function (n, i) { var on = st.rs === i; return { n: n, bd: on ? '#6fd3ff' : 'transparent', fg: on ? '#f2e9d8' : '#9b93ab', go: function () { self.setState({ rs: i }); } }; }),
+      rkNote: !this.live ? RK[st.rk].note : !serverOnline() ? 'Offline. The leaderboard needs a connection.' : rkLive && rkLive.rows && !rkLive.rows.length ? 'No entries yet. ' + RK[st.rk].note : RK[st.rk].note, rkRows: rkRows, meRank: this.live ? (rkLive && rkLive.me ? '#' + rkLive.me.rank : '—') : st.rk === 0 ? '—' : '#' + RK[st.rk].me[st.rs], meIcon: charURL('vinnie', 2, g.outfit[0]), meSub: 'Boss ' + beaten + ' · ' + comp.toFixed(1) + ' % complete', meV: RK[st.rk].mine(g, comp, credGain),
       isProgress: tab === 'progress', pt0: st.pt === 0, pt1: st.pt === 1, pt2: st.pt === 2, pt3: st.pt === 3,
       tipIcon: limg(g.tip), tipName: INFO[g.tip].n, tipText: self.tr('c3') ? '×2 · locked' : '×2 · ' + Math.floor(g.tipT / 60) + ':' + ('0' + Math.floor(g.tipT % 60)).slice(-2),
       pTabs: ['REWARDS', 'UNLOCKS', 'CHALLENGES', 'TREE'].map(function (n, i) { var on = st.pt === i, ready = 0; if (i === 0) for (var q = 1; q <= g.bossLv - 1; q++) if (!g.claimed[q]) ready++; if (i === 3) ready = Math.max(0, self.treePts()); return { n: n, bg: on ? '#2a1d08' : '#14111c', bd: on ? '#ffd36a' : '#3a3047', fg: on ? '#ffd36a' : '#9b93ab', dot: ready > 0, dotN: ready, go: function () { self.setState({ pt: i }); } }; }),
@@ -1208,11 +1234,19 @@ class Component extends DCLogic {
       hasChalRes: !!g.chalRes, chalResCol: g.chalRes && g.chalRes.ok ? '#5be37a' : '#ff6b6b', chalResIcon: url(g.chalRes && g.chalRes.ok ? 'crystal' : 'vault', 3),
       chalResTitle: g.chalRes ? (g.chalRes.ok ? 'CHALLENGE DONE' : 'CHALLENGE LEFT') : '', chalResText: g.chalRes ? (g.chalRes.ok ? g.chalRes.n + ' in ' + g.chalRes.time + '. Reward: ' + g.chalRes.w + ', +3 Rep Shards.' : g.chalRes.n + ' is still open. Try again any time.') : '',
       chalResClose: function () { g.chalRes = null; self.forceUpdate(); },
-      isFinish: tab === 'finish', ledger: LEDGER.split('').map(function (ch, i) { var ok = i < bossDone; return { c: ok ? ch : '?', bg: ok ? '#2a1d3a' : '#14111c', col: ok ? '#e8d8ff' : '#3a3047' }; }), ledgerHave: Math.min(36, bossDone), ledgerDone: bossDone >= 36, ringOwned: !!g.owned.ring, ringOpen: !g.owned.ring, ringCode: ringCode(), ledgerIn: g.ledgerIn || '',
-      hallOn: !!g.hall, hallName: g.playerName || 'dockrat', hallTick: g.hall ? '✓' : '', hallBox: g.hall ? '#5be37a' : '#211c2b', hallBd: g.hall ? '#2c8a45' : '#3a3047',
-      hallToggle: function () { g.hall = !g.hall; self.toast(g.hall ? 'You are in the Hall of Kings.' : 'Your name will be removed from the Hall of Kings.'); self.forceUpdate(); },
+      isFinish: tab === 'finish', ledger: LEDGER.split('').map(function (ch, i) { var ok = i < bossDone; return { c: ok ? ch : '?', bg: ok ? '#2a1d3a' : '#14111c', col: ok ? '#e8d8ff' : '#3a3047' }; }), ledgerHave: Math.min(36, bossDone), ledgerDone: bossDone >= 36, ringOwned: !!g.owned.ring, ringOpen: !g.owned.ring, ringCode: this.live ? (g.ringCode || '—') : ringCode(), ledgerIn: g.ledgerIn || '',
+      hallOn: !!g.hall, hallName: this.live ? (g.nick || 'your nickname') : (g.playerName || 'dockrat'), hallTick: g.hall ? '✓' : '', hallBox: g.hall ? '#5be37a' : '#211c2b', hallBd: g.hall ? '#2c8a45' : '#3a3047',
+      hallToggle: function () { var to = !g.hall, done = function () { g.hall = to; self.trackSeen(); self.toast(to ? 'You are in the Hall of Kings.' : 'Your name was removed from the Hall of Kings.'); self.forceUpdate(); };
+        if (!self.live || !serverConfigured()) { done(); return; } /* PORT: stored on the server */
+        if (!serverOnline()) { self.toast('The Hall of Kings needs a connection.'); self.forceUpdate(); return; }
+        if (to && !g.nick) { self.toast('Join the leaderboard first, so the Hall can show your nickname.'); self.forceUpdate(); return; }
+        setHall(to).then(done).catch(function () { self.toast('Could not reach the Hall right now.'); self.forceUpdate(); }); },
       ledgerType: function (e) { g.ledgerIn = String(e.target.value || '').toUpperCase(); self.forceUpdate(); },
-      ledgerTry: function () { var w = (g.ledgerIn || '').replace(/[^A-Z]/g, ''); if (w === 'RING' && g.owned.ring) { self.toast('The ring is already yours, King.'); } else if (w === 'RING' && g.bossLv <= 36) { /* PORT: only after The Kingpin, only once */ self.toast('Lou shakes his head. Finish the ledger first.'); } else if (w === 'RING') { g.owned.ring = true; g.gems += 3600; self.sfx('win'); self.toast('Lou nods. "The Harbor has a new king." +3,600 diamonds.'); } else { self.sfx('lose'); self.toast(w ? 'Lou shakes his head. Read the ledger again.' : 'Type the last word first.'); } self.forceUpdate(); },
+      ledgerTry: function () { var w = (g.ledgerIn || '').replace(/[^A-Z]/g, ''); if (w === 'RING' && g.owned.ring) { self.toast('The ring is already yours, King.'); } else if (w === 'RING' && g.bossLv <= 36) { /* PORT: only after The Kingpin, only once */ self.toast('Lou shakes his head. Finish the ledger first.'); } else if (w === 'RING') { var grant = function (code) { g.owned.ring = true; if (code) g.ringCode = code; g.gems += 3600; self.sfx('win'); self.toast('Lou nods. "The Harbor has a new king." +3,600 diamonds.'); self.trackSeen(true); self.forceUpdate(); };
+          /* PORT: personal code HBR-XXXX-XXXX from the server */
+          if (!self.live || !serverConfigured()) grant(null);
+          else if (!serverOnline()) self.toast('Lou needs a connection to write your code. Try again online.');
+          else pushSave(self.boardStats()).then(function () { return claimRing(); }).then(function (r) { if (r.ok) grant(r.code); else self.toast('Lou checks the books. Your finish has not reached him yet. Try again later.'); self.forceUpdate(); }).catch(function () { self.toast('Lou cannot reach his books right now. Try again later.'); self.forceUpdate(); }); } else { self.sfx('lose'); self.toast(w ? 'Lou shakes his head. Read the ledger again.' : 'Type the last word first.'); } self.forceUpdate(); },
       finPct: finPct.toFixed(1) + ' %', finW: finPct + '%', bossDone: bossDone,
       finCities: CITIES.map(function (C, i) { var fp = Math.max(0, Math.min(1, (g.maxFloor - C.f0 + 1) / (C.f1 - C.f0 + 1))), open = i === 0 || bossDone >= CITIES[i - 1].b; return { n: C.n, sub: 'Floors ' + C.f0 + '–' + C.f1 + ' · Bosses ' + (C.b - 11) + '–' + C.b, w: Math.round(fp * 100) + '%', pc: Math.round(fp * 100) + ' %', col: C.col, img: C.img, flt: open ? 'none' : 'grayscale(1) brightness(.35)', st: fp >= 1 ? 'DONE' : open ? 'NOW' : 'LOCKED', stc: fp >= 1 ? '#5be37a' : open ? C.col : '#6b6178' }; }),
       

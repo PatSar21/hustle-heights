@@ -1,7 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// appId is a placeholder until Patrick decides on the final one. It cannot be changed
-// once the app is published in a store.
+// appId chosen by Patrick on 2026-11-17, confirmed 2026-11-18 (matches App Store Connect). It cannot be changed once the app is published.
 const config: CapacitorConfig = {
   appId: 'com.hustleheights.game',
   appName: 'Hustle Heights',
@@ -11,6 +10,8 @@ const config: CapacitorConfig = {
   android: { backgroundColor: '#0b0a12' },
   plugins: {
     SplashScreen: { launchShowDuration: 0, backgroundColor: '#0b0a12' },
+    // light icons on the dark game; index.html has viewport-fit=cover
+    SystemBars: { style: 'DARK', initialViewportFitValueHint: 'cover' },
   },
 };
 

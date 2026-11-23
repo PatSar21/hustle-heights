@@ -6,6 +6,7 @@
 /* eslint-disable */
 // @ts-nocheck
 import { DCLogic } from '../../runtime/dc';
+import { num } from '../formulas';
 import { ITEMS as DEFS, ITEM_KEYS as KEYS, BOXES, HEAT_LEVEL, freshBag, useItem, tick, openBox, boxText, claimSmall, claimBig } from '../bag';
 
 function fmt(s) { s = Math.ceil(s); var m = Math.floor(s / 60); var r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
@@ -68,6 +69,8 @@ class Component extends DCLogic {
       };
     }
     return {
+      // PORT: the prototype showed a fixed 1,240 diamonds. The game shows the player's own; the design preview keeps 1,240.
+      gemsText: this.props.game ? num(M.wallet.gems || 0) : '1,240',
       slots: slots,
       sel: d,
       selIsId: st.sel === 'id', selIsPhone: st.sel === 'phone', selIsCharm: st.sel === 'charm',

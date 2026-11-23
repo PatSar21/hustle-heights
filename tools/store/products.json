@@ -1,0 +1,266 @@
+[
+ {
+  "productId": "hh_g1",
+  "type": "CONSUMABLE",
+  "name": "100 Diamonds",
+  "descriptionDe": "100 Diamanten",
+  "priceEur": "0.99",
+  "descriptionEn": "100 diamonds"
+ },
+ {
+  "productId": "hh_g2",
+  "type": "CONSUMABLE",
+  "name": "550 Diamonds",
+  "descriptionDe": "550 Diamanten (+10 %)",
+  "priceEur": "4.99",
+  "descriptionEn": "550 diamonds (+10% bonus)"
+ },
+ {
+  "productId": "hh_g3",
+  "type": "CONSUMABLE",
+  "name": "1,200 Diamonds",
+  "descriptionDe": "1.200 Diamanten (+20 %)",
+  "priceEur": "9.99",
+  "descriptionEn": "1,200 diamonds (+20% bonus)"
+ },
+ {
+  "productId": "hh_g4",
+  "type": "CONSUMABLE",
+  "name": "2,600 Diamonds",
+  "descriptionDe": "2.600 Diamanten (+30 %)",
+  "priceEur": "19.99",
+  "descriptionEn": "2,600 diamonds (+30% bonus)"
+ },
+ {
+  "productId": "hh_g5",
+  "type": "CONSUMABLE",
+  "name": "7,500 Diamonds",
+  "descriptionDe": "7.500 Diamanten (+50 %)",
+  "priceEur": "49.99",
+  "descriptionEn": "7,500 diamonds (+50% bonus)"
+ },
+ {
+  "productId": "hh_g6",
+  "type": "CONSUMABLE",
+  "name": "16,000 Diamonds",
+  "descriptionDe": "16.000 Diamanten (+60 %)",
+  "priceEur": "99.99",
+  "descriptionEn": "16,000 diamonds (+60% bonus)"
+ },
+ {
+  "productId": "hh_p_sh",
+  "type": "CONSUMABLE",
+  "name": "Rep Shards x10",
+  "descriptionDe": "10 Rep Shards",
+  "priceEur": "0.99",
+  "descriptionEn": "10 Rep Shards"
+ },
+ {
+  "productId": "hh_p_cr",
+  "type": "CONSUMABLE",
+  "name": "Rep Crystals x3",
+  "descriptionDe": "3 Rep Crystals",
+  "priceEur": "2.99",
+  "descriptionEn": "3 Rep Crystals"
+ },
+ {
+  "productId": "hh_p_fa",
+  "type": "CONSUMABLE",
+  "name": "Favors x25",
+  "descriptionDe": "25 Favors",
+  "priceEur": "1.99",
+  "descriptionEn": "25 favors"
+ },
+ {
+  "productId": "hh_p_lo",
+  "type": "CONSUMABLE",
+  "name": "Loot Drop",
+  "descriptionDe": "500 + 250 Beute der aktuellen Etage",
+  "priceEur": "1.99",
+  "descriptionEn": "500 + 250 loot from your floor"
+ },
+ {
+  "productId": "hh_p_ts",
+  "type": "CONSUMABLE",
+  "name": "Time Skip 8 h",
+  "descriptionDe": "8 Stunden Crew-Einnahmen",
+  "priceEur": "1.99",
+  "descriptionEn": "Eight hours of crew cash, now"
+ },
+ {
+  "productId": "hh_p_in",
+  "type": "CONSUMABLE",
+  "name": "Intel Tip-Off x200",
+  "descriptionDe": "200 Intel (max. 216 pro Tag)",
+  "priceEur": "1.99",
+  "descriptionEn": "200 intel for your intel bank"
+ },
+ {
+  "productId": "hh_p_vk",
+  "type": "CONSUMABLE",
+  "name": "Vault Keys x5",
+  "descriptionDe": "5 Vault Keys",
+  "priceEur": "1.99",
+  "descriptionEn": "5 Vault Keys"
+ },
+ {
+  "productId": "hh_m_hu",
+  "type": "CONSUMABLE",
+  "name": "Hustler Bundle",
+  "descriptionDe": "30 Shards, 5 Crystals, 50 Favors, 5 Vault Keys",
+  "priceEur": "6.99",
+  "descriptionEn": "Shards, crystals, favors and Vault Keys"
+ },
+ {
+  "productId": "hh_m_cr",
+  "type": "CONSUMABLE",
+  "name": "Crafter Bundle",
+  "descriptionDe": "2.000 + 1.000 Beute, 3 Crystals, 20 Shards",
+  "priceEur": "4.99",
+  "descriptionEn": "Floor loot, 3 crystals, 20 shards"
+ },
+ {
+  "productId": "hh_m_cw",
+  "type": "CONSUMABLE",
+  "name": "Crew Bundle",
+  "descriptionDe": "100 Favors, 2 Outfits, Time Skip 8 h",
+  "priceEur": "8.99",
+  "descriptionEn": "100 favors, two outfits, 8 h of cash"
+ },
+ {
+  "productId": "hh_m_ch",
+  "type": "CONSUMABLE",
+  "name": "Challenger Bundle",
+  "descriptionDe": "10 Vault Keys, 20 Shards, 500 Diamanten",
+  "priceEur": "3.99",
+  "descriptionEn": "10 Vault Keys, 20 shards, 500 diamonds"
+ },
+ {
+  "productId": "hh_kit",
+  "type": "CONSUMABLE",
+  "name": "Heist Kit",
+  "descriptionDe": "Fake ID ×5, Burner Phone ×5, Lucky Charm ×3",
+  "priceEur": "1.99",
+  "descriptionEn": "Fake ID x5, Burner Phone x5, Lucky Charm x3"
+ },
+ {
+  "productId": "hh_haul",
+  "type": "CONSUMABLE",
+  "name": "Box Haul",
+  "descriptionDe": "Street Box ×10, Vault Box ×2",
+  "priceEur": "2.99",
+  "descriptionEn": "Street Box x10, Vault Box x2"
+ },
+ {
+  "productId": "hh_cash",
+  "type": "NON_CONSUMABLE",
+  "name": "2x Cash Income",
+  "descriptionDe": "dauerhaft doppeltes Cash",
+  "priceEur": "4.99",
+  "descriptionEn": "Every break pays double, forever"
+ },
+ {
+  "productId": "hh_cred",
+  "type": "NON_CONSUMABLE",
+  "name": "2x Street Cred",
+  "descriptionDe": "dauerhaft doppelte Cred beim Lay Low",
+  "priceEur": "4.99",
+  "descriptionEn": "Double Cred when you lay low, forever"
+ },
+ {
+  "productId": "hh_stacks",
+  "type": "NON_CONSUMABLE",
+  "name": "2x Loot",
+  "descriptionDe": "dauerhaft doppelte Beute",
+  "priceEur": "4.99",
+  "descriptionEn": "Double loot from every break, forever"
+ },
+ {
+  "productId": "hh_gadget",
+  "type": "NON_CONSUMABLE",
+  "name": "3x Gadget Damage",
+  "descriptionDe": "dauerhaft dreifacher Gadget-Schaden",
+  "priceEur": "3.99",
+  "descriptionEn": "Gadgets hit three times harder, forever"
+ },
+ {
+  "productId": "hh_auto",
+  "type": "NON_CONSUMABLE",
+  "name": "Auto Gadgets",
+  "descriptionDe": "Gadgets feuern automatisch",
+  "priceEur": "2.99",
+  "descriptionEn": "Gadgets fire on their own when full"
+ },
+ {
+  "productId": "hh_b1",
+  "type": "NON_CONSUMABLE",
+  "name": "2x Cash + 2x Street Cred",
+  "descriptionDe": "beide Perks + 525 Diamanten",
+  "priceEur": "7.99",
+  "descriptionEn": "2x Cash + 2x Street Cred + 525 diamonds"
+ },
+ {
+  "productId": "hh_b2",
+  "type": "NON_CONSUMABLE",
+  "name": "2x Loot + 3x Gadget Damage",
+  "descriptionDe": "beide Perks + 375 Diamanten",
+  "priceEur": "6.99",
+  "descriptionEn": "2x Loot + 3x Gadget Damage + 375 diamonds"
+ },
+ {
+  "productId": "hh_double",
+  "type": "NON_CONSUMABLE",
+  "name": "Double Hustle",
+  "descriptionDe": "alles Cash ×2, dauerhaft",
+  "priceEur": "4.99",
+  "descriptionEn": "All cash x2, forever"
+ },
+ {
+  "productId": "hh_night",
+  "type": "NON_CONSUMABLE",
+  "name": "Night Shift",
+  "descriptionDe": "Crew arbeitet 24 h offline statt 8 h",
+  "priceEur": "3.99",
+  "descriptionEn": "Crew works 24 h offline instead of 8 h"
+ },
+ {
+  "productId": "hh_slot",
+  "type": "NON_CONSUMABLE",
+  "name": "5th Crew Slot",
+  "descriptionDe": "fünftes Crew-Mitglied früher",
+  "priceEur": "1.99",
+  "descriptionEn": "Your 5th crew member joins early"
+ },
+ {
+  "productId": "hh_vip",
+  "type": "NON_CONSUMABLE",
+  "name": "VIP Card",
+  "descriptionDe": "Heat Meter füllt sich 25 % schneller, dauerhaft",
+  "priceEur": "2.99",
+  "descriptionEn": "Heat Meter fills 25% faster, forever"
+ },
+ {
+  "productId": "hh_starter",
+  "type": "NON_CONSUMABLE",
+  "name": "Boss Starter Pack",
+  "descriptionDe": "1.200 Diamanten, 5 Vault Boxes, Lucky Sticker",
+  "priceEur": "2.99",
+  "descriptionEn": "1,200 diamonds, 5 Vault Boxes, Lucky Sticker"
+ },
+ {
+  "productId": "hh_deal",
+  "type": "NON_CONSUMABLE",
+  "name": "Lou's Welcome Deal",
+  "descriptionDe": "225 Diamanten, 20 Street Boxes, 10 Vault Boxes (einmal)",
+  "priceEur": "1.99",
+  "descriptionEn": "225 diamonds, 20 Street + 10 Vault Boxes"
+ },
+ {
+  "productId": "hh_founder",
+  "type": "NON_CONSUMABLE",
+  "name": "Founders Bundle",
+  "descriptionDe": "alle Founder-Vorteile, dauerhaft",
+  "priceEur": "19.99",
+  "descriptionEn": "Every Founder perk, forever"
+ }
+]

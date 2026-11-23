@@ -6,7 +6,9 @@
 // Non-consumables come back on every start and on "Restore purchases"; the game grants them
 // idempotently (owned flags). Consumables are guarded by their transaction id.
 //
-// Not done yet (server stage): receipt validation on our own server before delivering.
+// With a server configured, every payment is checked with Apple / Google on our server first
+// (verify hook, supabase/functions/verify-purchase). A purchase the server cannot check yet stays
+// open and is delivered on a later start.
 import { Capacitor } from '@capacitor/core';
 
 export type ItemKind = 'consumable' | 'nonConsumable';
@@ -36,6 +38,8 @@ export type BuyResult = 'ok' | 'cancelled' | 'pending' | 'unavailable' | 'error'
 interface Hooks {
   /** Grant the item. Return false if it could not be granted (transaction stays open). */
   deliver: (itemId: string, transactionId: string) => boolean;
+  /** Server check before delivering: 'ok' grant, 'no' invalid, 'later' keep it open and retry. */
+  verify?: (p: { platform: string; product: string; transactionId: string; purchaseToken?: string; consumable: boolean }) => Promise<'ok' | 'no' | 'later'>;
   /** Prices from the store changed (localized, e.g. "4,99 €"). */
   prices?: (p: Record<string, string>) => void;
 }
@@ -62,10 +66,18 @@ export async function initStore(h: Hooks): Promise<void> {
   })));
   store.when()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .approved((t: any) => {
+    .approved(async (t: any) => {
       const pid = t.products?.[0]?.id;
       if (!pid || !hooks) return;
       const item = itemOf(pid);
+      if (hooks.verify) {
+        const ios = Capacitor.getPlatform() === 'ios';
+        const v = await hooks.verify({
+          platform: ios ? 'ios' : 'android', product: pid, transactionId: String(t.transactionId),
+          purchaseToken: ios ? undefined : t.parentReceipt?.purchaseToken, consumable: CATALOG[item] === 'consumable',
+        });
+        if (v !== 'ok') return; // 'later': stays open, the store reports it again on the next start
+      }
       if (CATALOG[item] === 'nonConsumable' && t.isAcknowledged) {
         // delivered before; re-grant the owned flag (cheap, idempotent) and close it
         hooks.deliver(item, t.transactionId);

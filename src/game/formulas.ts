@@ -2,7 +2,7 @@
 // README (Kernsysteme). Kept free of game state so they can be tested on their own.
 // F = floor, s = city (0: floors 1-40, 1: 41-80, 2: 81-120), L = boss level.
 
-/** City of a floor: 0 Backstreet, 1 Uptown, 2 Skyline. */
+/** City of a floor: 0 Harborside, 1 Uptown, 2 Skyline. */
 export function cityOf(f: number): number { return f <= 40 ? 0 : f <= 80 ? 1 : 2; }
 
 /** Index of the first loot type on a floor (two types per floor: idx and idx+1). */
