@@ -13,3 +13,8 @@ dist-showcase/
 *.keystore
 android/keystore.properties
 *.p8
+
+# store screenshots: finished images are rebuilt by store-screenshots/make_final.sh
+store-screenshots/*-final/
+store-screenshots/ios-6.9/00-title.png
+store-screenshots/save*.json
