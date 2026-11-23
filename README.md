@@ -11,9 +11,9 @@ Grundlage ist die Design-Übergabe v0.4 (Prototyp `Game.dc.html`, Stand 17.11.20
 | Neues Spiel und Spielstand auf dem Gerät | neu (der Prototyp startete immer im Demo-Stand und speicherte nichts) |
 | Daten löschen (Settings & Privacy) | neu, mit zweitem Tipp als Bestätigung |
 | iOS- und Android-Projekt, App-Icon, Hochformat, Vibration | eingerichtet, noch nicht auf einem Gerät gebaut |
-| Käufe (App Store / Google Play) | noch simuliert wie im Prototyp |
+| Käufe (App Store / Google Play) | angebunden (cordova-plugin-purchase), Produkte müssen noch in den Stores angelegt werden, Prüfung der Belege auf dem Server fehlt |
 | Server: Cloud-Spielstand, Serverzeit, Bestenliste, Hall of Kings, Ring-Code | fehlt noch |
-| Lay Low (Prestige) | Screen da, Auslöse-Knopf fehlt im Prototyp |
+| Lay Low (Prestige) | fertig: Neustart für Street Cred, Bonus, 5 Perks, Bosse bleiben |
 | Musik und Sound | live erzeugt wie im Prototyp |
 | Webseite | fehlt noch |
 
@@ -54,6 +54,14 @@ ersten Store-Upload feststehen und lässt sich danach nicht mehr ändern.
 
 - `tools/compare.mjs` rendert alle Screens im Demo-Stand und legt sie neben die Design-Screenshots.
 - `tools/playtest.mjs` spielt ein neues Spiel automatisch an (Start, Altersfrage, Tippen, Upgrades, Neuladen).
+
+## Was der Prototyp wirklich tut
+
+Siehe [docs/Pruefliste-Prototyp.md](docs/Pruefliste-Prototyp.md): einige Shop-Angebote und der Stash sind im Prototyp nur Schaufenster.
+
+## Käufe
+
+Produkt-IDs für App Store Connect und Google Play Console: `hh_` + Shop-ID, z. B. `hh_g1` (100 Diamanten) oder `hh_founder`. Die vollständige Liste mit Typ (verbrauchbar / dauerhaft) steht in `src/platform/store.ts`.
 
 ## Offene Punkte aus der Umsetzung
 
