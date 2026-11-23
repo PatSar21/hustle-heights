@@ -1,0 +1,15 @@
+/* Shared style for support, privacy and imprint pages (plain pages next to the web game). */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0a12; color: #f2e9d8; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { color: #ffb43a; font-size: 30px; line-height: 1.2; margin: 8px 0 4px; }
+h2 { color: #ffb43a; font-size: 20px; margin: 32px 0 8px; }
+h3 { font-size: 17px; margin: 20px 0 4px; }
+p, li { color: #d9d2c3; }
+ul { padding-left: 20px; }
+a { color: #6fd3ff; }
+.meta { color: #9b93ab; font-size: 14px; margin-top: 0; }
+.nav { font-size: 14px; color: #9b93ab; }
+.big { font-size: 22px; }
+hr { border: 0; border-top: 2px solid #3a3047; margin: 48px 0 24px; }
