@@ -1,0 +1,87 @@
+// Save game and new-game state.
+//
+// The design prototype always starts in a demo state (floor 24, $2.4M, Boss 5) and never
+// saves. This module adds what a real game needs:
+//   - freshState(): the state of a brand-new player
+//   - load()/save(): the save game on the device (versioned JSON)
+// Cloud save and server time come later (server stage) and will build on the same JSON.
+
+export const SAVE_KEY = 'bb_save';
+export const SAVE_VERSION = 1;
+
+/** Fields of the game state that only live while the app runs (animation, dialogs, ...). */
+const TRANSIENT = new Set([
+  'mode', 'hold', 'hcd', 't', 'parts', 'texts', 'shake', 'fade', 'fdir', 'banner', 'bt', 'chal', 'chalRes', 'acT',
+  'hinted', 'sheet', 'toast', 'toastT', 'nodes', 'boss', 'rain', 'crew', 'runDrop', 'runCash', 'runT', 'stop', 'next',
+  'quick', 'away', 'dc', 'ambT', 'founderShow', 'mus', 'snd', 'vib', 'calm', 'bigTxt', 'golden',
+]);
+
+/** State of a new player. Values follow the README (Zustand) and the challenge reset in the prototype. */
+export function freshState(): Record<string, any> {
+  return {
+    floor: 1, maxFloor: 1, run: 1, nextRun: 1,
+    cash: 0, gems: 0, shards: 0, crystals: 0, crystalsMade: 0, favors: 0, favBought: 0,
+    tapLv: 0, powLv: 0, spdLv: 0, crewLv: [0, 0, 0, 0],
+    cr: { dmg: 0, spd: 0, tools: 0, boots: 0, fire: 0, nose: 0 },
+    goods: {}, bossLv: 1, bossCd: 0, bossCdMax: 1,
+    claimed: {}, chalDone: {}, tree: {}, keys: 0,
+    intel: 0, intelBank: 0, intelDay: '', intelToday: 0, intelAcc: 0, delivered: 0, craftedSince: false,
+    tip: 'trash', tipT: 1800, buff: 0,
+    nShard: 600, nLucky: 900,
+    owned: {}, freeCd: 0, lvl: 1, xp: 0, cred: 0,
+    outfit: ['street', 'street', 'street', 'street'], ownO: { street: 1 },
+    gads: [
+      { id: 'fire', n: 'FIRECRACKER', ch: 2, rt: 0, rec: 8, col: '#ff8a2b' },
+      { id: 'grab', n: 'CASH GRAB', ch: 0, rt: 0, rec: 14, col: '#5be37a' },
+      { id: 'pick', n: 'LOCKPICK', ch: 0, rt: 0, rec: 20, col: '#ffc23d' },
+    ],
+    tut: 99, tutSeen: false, ageSet: false,
+  };
+}
+
+/** The part of the live state that goes into the save game. */
+export function snapshot(g: Record<string, any>, saveKeys: string[]): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const k of Object.keys(g)) {
+    if (TRANSIENT.has(k) || typeof g[k] === 'function') continue;
+    out[k] = g[k];
+  }
+  // During a challenge the live state is a separate run. Save the real run instead.
+  if (g.chal && g.chal.saved) for (const k of saveKeys) out[k] = g.chal.saved[k];
+  return JSON.parse(JSON.stringify(out));
+}
+
+export interface SaveFile { v: number; at: number; g: Record<string, any> }
+
+export function load(storage: Storage = localStorage): Record<string, any> | null {
+  try {
+    const raw = storage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const f = JSON.parse(raw) as SaveFile;
+    if (!f || typeof f !== 'object' || !f.g) return null;
+    return migrate(f).g;
+  } catch {
+    return null;
+  }
+}
+
+export function save(g: Record<string, any>, saveKeys: string[], storage: Storage = localStorage): boolean {
+  try {
+    const f: SaveFile = { v: SAVE_VERSION, at: Date.now(), g: snapshot(g, saveKeys) };
+    storage.setItem(SAVE_KEY, JSON.stringify(f));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function wipe(storage: Storage = localStorage) {
+  for (const k of [SAVE_KEY, 'bb_settings', 'bb_lastSeen']) {
+    try { storage.removeItem(k); } catch { /* ignore */ }
+  }
+}
+
+function migrate(f: SaveFile): SaveFile {
+  // v1 is the first version. Later versions convert older saves here.
+  return f;
+}

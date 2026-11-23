@@ -1,0 +1,7 @@
+/* from Gift.dc.html (design handoff v0.4) */
+body{margin:0}
+a{color:#ffb43a}a:hover{color:#ffd36a}
+@keyframes holo{0%{background-position:0 0}100%{background-position:96px 0}}
+.holo{background:repeating-linear-gradient(90deg,#ff5fd0 0 12px,#6fd3ff 12px 24px,#ffc23d 24px 36px,#a35cff 36px 48px);animation:holo 1.2s steps(8) infinite}
+@keyframes glint{0%,70%{left:-30px}100%{left:110%}}
+.glint{animation:glint 2.4s steps(12) infinite}
