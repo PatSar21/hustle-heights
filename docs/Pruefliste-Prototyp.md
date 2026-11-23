@@ -21,30 +21,43 @@ Einzelne Punkte können daher noch ungenau sein.
 - Käufe über App Store und Google Play, „Restore purchases“
 - 3× Gadget Damage wirkte nur beim Firecracker, jetzt auch beim Lockpick
 - Fehler behoben: „RING“ gab die 3.600 Diamanten auch vor Boss 36 und beliebig oft
+- Stash am Spielstand: Items, Street/Vault/Gold Box, Heat Meter, alle Kauf-Inhalte kommen an
+- Fünftes Crew-Mitglied „Juno, Driver“ (Platzhalter, Entscheidung Patrick): kommt nach Boss 6 oder sofort mit „5th Crew Slot“
 
-## Nur Schaufenster (keine Wirkung im Spiel)
-Diese Punkte sind im Prototyp sichtbar, liefern aber nichts oder etwas anderes als beschrieben.
+## Stash und Kauf-Inhalte (Etappe 3)
+Früher nur Schaufenster, jetzt im Spiel. Wo der Prototyp nichts Genaues sagt, steht hier, wie es gebaut ist.
 
-**Stash**
-- Der Stash-Screen hat ein eigenes, festes Beispiel-Inventar (Fake ID, Burner Phone, Lucky Charm, Boxen, Heat Meter). Er ist nicht mit dem Spielstand verbunden.
-- Mit Diamanten gekaufte Dinge (Fake ID ×3, Burner Phone ×3, Lucky Charm ×2, Street Box ×5, Vault Box) ziehen Diamanten ab und melden „is in your Stash“, kommen dort aber nicht an.
-- Street, Vault und Gold Box mit festem Inhalt gibt es nur als Text.
-
-**Echtgeld-Angebote, die nicht vollständig liefern**
-| Angebot | Versprochen | Im Prototyp |
+**Items** (laufen nur, solange das Spiel offen ist, je eins gleichzeitig)
+| Item | Dauer | Wirkung |
 |---|---|---|
-| Double Hustle €4.99 | All cash ×2 | keine Wirkung |
-| VIP Card €2.99 | Heat Meter 25 % schneller, +100 Diamanten | nur die 100 Diamanten (Heat Meter gibt es nicht) |
-| 5th Crew Slot €1.99 | Fünftes Crew-Mitglied | nur Anzeige „5 / 5“, es kommt kein fünftes Mitglied |
-| Heist Kit €1.99 | Fake ID ×5, Burner Phone ×5, Lucky Charm ×3 | nichts |
-| Box Haul €2.99 | Street Box ×10, Vault Box ×2 | nichts |
-| Boss Starter Pack €2.99 | 1.200 Diamanten, 5 Vault Boxes, Lucky Sticker | nur die Diamanten |
-| Lou's Welcome Deal €1.99 | 225 Diamanten, 20 Street Boxes, 10 Vault Boxes | nur die Diamanten |
-| Founders Bundle €19.99 | 3.500 Diamanten, Boxen, Supply Drops, Founder's Firecracker, Lounge, Boni | Diamanten, 24 Std. offline, schnellere Gratis-Box. Der Rest fehlt |
+| Fake ID | 2 Min. | +25 % Schaden im Heist (Boss). Text war „+25% heist success“, jetzt „+25% heist damage“ |
+| Burner Phone | 3 Min. | Crew schlägt 50 % schneller |
+| Lucky Charm | 2 Min. | Glücksfund etwa alle 30 Sek. statt etwa alle 15 Min. Text war „+1 Lucky Break level“ (gibt es im Spiel nicht) |
 
-Die übrigen Angebote (Diamanten, 2× Cash, 2× Cred, 2× Loot, 3× Gadget Damage, Auto Gadgets, Night Shift, Packs, Value Bundles) liefern das Beschriebene.
+**Boxen** (fester Inhalt laut Shop-Text): Street = 25 Diamanten + Fake ID, Vault = 100 Diamanten + Burner Phone + Rep Shard, Gold = 400 Diamanten + Rep Crystal. Ab 10 Boxen gibt es „×10“.
 
-**Sonstiges**
+**Heat Meter**: ab Hustler-Level 15 (Text in der Level-Info). Füllt sich beim Öffnen: Street +12/+4, Vault +25/+10, Gold +40/+20 (klein/groß, eigene Werte). VIP Card ×1,25. Klein voll → 1 Fake ID, groß voll → 1 Vault Box. Die Gratis-Box zählt als Street Box.
+
+**Echtgeld-Angebote**
+| Angebot | Liefert jetzt |
+|---|---|
+| Double Hustle | Cash ×2 (zusätzlich zu „2× Cash Income“, zusammen ×4) |
+| VIP Card | 100 Diamanten, Heat Meter 25 % schneller |
+| 5th Crew Slot | das nächste Crew-Mitglied kommt sofort, Juno ohne Kauf nach Boss 6 |
+| Heist Kit | Fake ID ×5, Burner Phone ×5, Lucky Charm ×3 |
+| Box Haul | Street Box ×10, Vault Box ×2 |
+| Boss Starter Pack | 1.200 Diamanten, 5 Vault Boxes, Lucky Sticker (+0,5 % Cash) |
+| Lou's Welcome Deal | 225 Diamanten, 20 Street Boxes, 10 Vault Boxes |
+| Founders Bundle | 3.500 Diamanten, 4 Gold Boxes, 25 Vault Boxes (Angebot nannte 250, gekürzt, siehe unten), 24 Std. offline, Gratis-Box 60 Sek. schneller, Brecheisen-, Gadget-Schaden und XP ×1,25, +2 Gadget-Ladungen, Aufladen ×1,1, +2 % doppelte Beute, Supply Drop jede Stunde (20 Diamanten, Street Box, Fake ID; höchstens 24 auf Vorrat), Founder's Firecracker |
+
+Selbst festgelegt (von Patrick am 17.11.2026 freigegeben):
+- Founder's Firecracker: Wer als Founder den Firecracker von Hand zündet, bekommt 1 Min. doppeltes Tempo (Crew und Halten), höchstens alle 10 Min.
+- Die Zeile „Founder rank in the crew chat“ ist entfernt, weil es keinen Crew-Chat gibt.
+- „Founder stat page and badge“ / „Founder Lounge“: Founder-Karte oben auf der Stats-Seite (Abzeichen, Founder seit, erhaltene Supply Drops, gezündete Founder's Firecracker).
+- 25 statt 250 Vault Boxes: 250 wären 25.000 Diamanten, 250 Burner Phones und 250 Rep Shards gewesen. Mit 25 enthält das Bundle zusammen etwa 7.600 Diamanten Gegenwert (3.500 + 4 × 400 + 25 × 100) für €19,99, beim 100er-Paket (€0,99) entspricht das etwa €75.
+- Diamanten-Items im Shop (Fake ID ×3 usw.) kommen jetzt im Stash an.
+
+## Noch nicht gebaut
 - Bestenliste: feste Beispieldaten, Beitritt ohne Server
 - Hall of Kings: nur ein Häkchen, keine Liste
 - Ring-Code `HBR-…`: fest, nicht je Spieler
@@ -52,6 +65,5 @@ Die übrigen Angebote (Diamanten, 2× Cash, 2× Cred, 2× Loot, 3× Gadget Damag
 - Lou's Tipp 4 erklärt den Firecracker vor Boss 1, laut Unlock-Liste kommt er erst mit Boss 1
 
 ## Folge für den Store
-Echtgeld-Angebote, die nicht liefern, was sie versprechen, dürfen so nicht in den Store
-(Verbraucherrecht, Store-Richtlinien). Bis das Stash- und Box-System gebaut ist, sollten die
-betroffenen Angebote entweder gebaut oder aus dem Shop genommen werden.
+Echtgeld-Angebote müssen liefern, was sie versprechen (Verbraucherrecht, Store-Richtlinien).
+Das gilt jetzt für alle Angebote.

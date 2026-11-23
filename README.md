@@ -14,6 +14,8 @@ Grundlage ist die Design-Übergabe v0.4 (Prototyp `Game.dc.html`, Stand 17.11.20
 | Käufe (App Store / Google Play) | angebunden (cordova-plugin-purchase), Produkte müssen noch in den Stores angelegt werden, Prüfung der Belege auf dem Server fehlt |
 | Server: Cloud-Spielstand, Serverzeit, Bestenliste, Hall of Kings, Ring-Code | fehlt noch |
 | Lay Low (Prestige) | fertig: Neustart für Street Cred, Bonus, 5 Perks, Bosse bleiben |
+| Stash, Boxen, Heat Meter, alle Kauf-Inhalte | fertig (Etappe 3), Details in der Prüfliste |
+| Fünftes Crew-Mitglied | „Juno, Driver“ als Platzhalter |
 | Musik und Sound | live erzeugt wie im Prototyp |
 | Webseite | fehlt noch |
 
@@ -45,6 +47,7 @@ ersten Store-Upload feststehen und lässt sich danach nicht mehr ändern.
 - `src/game/tpl/*.tpl.ts` – Screens (aus dem Prototyp umgewandelt mit `tools/dc2tsx.mjs`, jetzt von Hand gepflegt).
 - `src/game/formulas.ts` – Kernformeln mit Tests in `tests/`.
 - `src/game/save.ts` – neues Spiel, Speichern, Laden, Löschen.
+- `src/game/bag.ts` – Stash: Items, Boxen, Heat Meter, Supply Drops.
 - `src/platform/native.ts` – Vibration, Statusleiste, Spielstand-Kopie im nativen Speicher.
 - `src/runtime/` – kleiner Ersatz für die Laufzeit des Design-Tools.
 - `public/art/` – Pixel-Grafik aus der Übergabe (`art/px/` und UI-Bilder).
@@ -57,7 +60,7 @@ ersten Store-Upload feststehen und lässt sich danach nicht mehr ändern.
 
 ## Was der Prototyp wirklich tut
 
-Siehe [docs/Pruefliste-Prototyp.md](docs/Pruefliste-Prototyp.md): einige Shop-Angebote und der Stash sind im Prototyp nur Schaufenster.
+Siehe [docs/Pruefliste-Prototyp.md](docs/Pruefliste-Prototyp.md): was im Prototyp nur Schaufenster war und wie es jetzt gebaut ist.
 
 ## Käufe
 

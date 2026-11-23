@@ -526,6 +526,11 @@ export default function render(v: Vals) {
                     el("button", {"type": "button", "onClick": r(v, "openStreet"), style: css(r(v, "streetBtnStyle"))}, [
                         "OPEN"
                       ]),
+                    iff(v, "street10", (v) => [
+                        el("button", {"type": "button", "aria-label": "Open 10", "onClick": r(v, "openStreet10"), style: css(r(v, "tenBtnStyle"))}, [
+                            "×10"
+                          ])
+                      ]),
                     " "
                   ]),
                 " ",
@@ -554,7 +559,35 @@ export default function render(v: Vals) {
                     el("button", {"type": "button", "onClick": r(v, "openVault"), style: css(r(v, "vaultBtnStyle"))}, [
                         "OPEN"
                       ]),
+                    iff(v, "vault10", (v) => [
+                        el("button", {"type": "button", "aria-label": "Open 10", "onClick": r(v, "openVault10"), style: css(r(v, "tenBtnStyle"))}, [
+                            "×10"
+                          ])
+                      ]),
                     " "
+                  ]),
+                " ",
+                iff(v, "hasGold", (v) => [
+                    el("div", {style: {"display":"flex","alignItems":"center","gap":"10px","padding":"6px 10px","background":"#17141f","border":"2px solid #3a3047"}}, [
+                        el("svg", {"viewBox": "0 0 16 16", "width": "30", "height": "30", "shape-rendering": "crispEdges", "aria-hidden": "true"}, [
+                            el("rect", {"x": "1", "y": "4", "width": "14", "height": "11", "fill": "#1a1622"}, []),
+                            el("rect", {"x": "2", "y": "5", "width": "12", "height": "9", "fill": "#ffc23d"}, []),
+                            el("rect", {"x": "2", "y": "5", "width": "12", "height": "1", "fill": "#ffe39a"}, []),
+                            el("rect", {"x": "2", "y": "8", "width": "12", "height": "1", "fill": "#1a1622"}, []),
+                            el("rect", {"x": "7", "y": "7", "width": "2", "height": "3", "fill": "#f2e9d8"}, [])
+                          ]),
+                        el("div", {style: {"display":"flex","flexDirection":"column","flex":"1"}}, [
+                            el("span", {style: {"fontSize":"22px","lineHeight":"1","color":"#f2e9d8"}}, [
+                                "Gold Box"
+                              ]),
+                            el("span", {style: {"fontSize":"18px","lineHeight":"1","color":"#ffd36a"}}, [
+                                txt("400 diamonds + Rep Crystal · ×", r(v, "gold"), "")
+                              ])
+                          ]),
+                        el("button", {"type": "button", "onClick": r(v, "openGold"), style: css(r(v, "goldBtnStyle"))}, [
+                            "OPEN"
+                          ])
+                      ])
                   ]),
                 " ",
                 el("span", {style: {"fontSize":"18px","lineHeight":"1","color":"#9b93ab","minHeight":"18px"}}, [

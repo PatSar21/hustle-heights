@@ -6,6 +6,8 @@
 //   - load()/save(): the save game on the device (versioned JSON)
 // Cloud save and server time come later (server stage) and will build on the same JSON.
 
+import { freshBag } from './bag';
+
 export const SAVE_KEY = 'bb_save';
 export const SAVE_VERSION = 1;
 
@@ -13,7 +15,7 @@ export const SAVE_VERSION = 1;
 const TRANSIENT = new Set([
   'mode', 'hold', 'hcd', 't', 'parts', 'texts', 'shake', 'fade', 'fdir', 'banner', 'bt', 'chal', 'chalRes', 'acT',
   'hinted', 'sheet', 'toast', 'toastT', 'nodes', 'boss', 'rain', 'crew', 'runDrop', 'runCash', 'runT', 'stop', 'next',
-  'quick', 'away', 'dc', 'ambT', 'founderShow', 'mus', 'snd', 'vib', 'calm', 'bigTxt', 'golden',
+  'quick', 'away', 'dc', 'ambT', 'founderShow', 'mus', 'snd', 'vib', 'calm', 'bigTxt', 'golden', 'dropT',
 ]);
 
 /** State of a new player. Values follow the README (Zustand) and the challenge reset in the prototype. */
@@ -21,7 +23,7 @@ export function freshState(): Record<string, any> {
   return {
     floor: 1, maxFloor: 1, run: 1, nextRun: 1,
     cash: 0, gems: 0, shards: 0, crystals: 0, crystalsMade: 0, favors: 0, favBought: 0,
-    tapLv: 0, powLv: 0, spdLv: 0, crewLv: [0, 0, 0, 0],
+    tapLv: 0, powLv: 0, spdLv: 0, crewLv: [0, 0, 0, 0, 0],
     cr: { dmg: 0, spd: 0, tools: 0, boots: 0, fire: 0, nose: 0 },
     goods: {}, bossLv: 1, bossCd: 0, bossCdMax: 1,
     claimed: {}, chalDone: {}, tree: {}, keys: 0,
@@ -29,13 +31,14 @@ export function freshState(): Record<string, any> {
     tip: 'trash', tipT: 1800, buff: 0,
     nShard: 600, nLucky: 900,
     owned: {}, freeCd: 0, lvl: 1, xp: 0, cred: 0, credSpent: 0, lp: [0, 0, 0, 0, 0], layLows: 0,
-    outfit: ['street', 'street', 'street', 'street'], ownO: { street: 1 },
+    outfit: ['street', 'street', 'street', 'street', 'street'], ownO: { street: 1 },
     gads: [
       { id: 'fire', n: 'FIRECRACKER', ch: 2, rt: 0, rec: 8, col: '#ff8a2b' },
       { id: 'grab', n: 'CASH GRAB', ch: 0, rt: 0, rec: 14, col: '#5be37a' },
       { id: 'pick', n: 'LOCKPICK', ch: 0, rt: 0, rec: 20, col: '#ffc23d' },
     ],
     tut: 99, tutSeen: false, ageSet: false,
+    bag: freshBag(),
   };
 }
 
@@ -82,6 +85,9 @@ export function wipe(storage: Storage = localStorage) {
 }
 
 function migrate(f: SaveFile): SaveFile {
-  // v1 is the first version. Later versions convert older saves here.
+  // v1 is the first version. Fields added later are filled in here.
+  const g = f.g;
+  if (Array.isArray(g.crewLv)) while (g.crewLv.length < 5) g.crewLv.push(0); // 5th crew member
+  if (Array.isArray(g.outfit)) while (g.outfit.length < 5) g.outfit.push('street');
   return f;
 }
