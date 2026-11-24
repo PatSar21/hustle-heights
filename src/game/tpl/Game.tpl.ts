@@ -2515,6 +2515,86 @@ export default function render(v: Vals) {
                             " "
                           ]),
                         " ",
+                        el("div", {style: {"position":"relative","alignSelf":"flex-start","margin":"8px 0 0 -12px","padding":"8px 40px 8px 16px","background":"#a32a2a","borderTop":"3px solid #ffb43a","borderBottom":"3px solid #ffb43a","clipPath":"polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%)","boxShadow":"0 3px 0 #000"}}, [
+                            el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"10px","color":"#f2e9d8","textShadow":"2px 2px 0 #000"}}, [
+                                "BOOSTS · FOREVER"
+                              ])
+                          ]),
+                        " ",
+                        each(v, "boostRows", "P", (v) => [
+                            " ",
+                            el("div", {style: {"display":"flex","alignItems":"center","gap":"10px","padding":"6px 8px 6px 6px","background":"#2a0d10","border":"3px solid #000","boxShadow":"inset 0 0 0 2px #a32a2a, 3px 3px 0 #000"}}, [
+                                " ",
+                                el("div", {style: {"position":"relative","width":"50px","height":"48px","flex":"none"}}, [
+                                    " ",
+                                    el("img", {"src": r(v, "P.icon"), "alt": "", style: {"position":"absolute","left":"0","top":"0","width":"40px","height":"40px","objectFit":"contain","imageRendering":"pixelated"}}, []),
+                                    " ",
+                                    el("span", {style: {"position":"absolute","right":"0","bottom":"0","fontFamily":"'Press Start 2P', monospace","fontSize":"10px","color":"#ff8a2b","textShadow":"2px 2px 0 #000"}}, [
+                                        txt("", r(v, "P.x"), "")
+                                      ]),
+                                    " "
+                                  ]),
+                                " ",
+                                el("div", {style: {"flex":"1","minWidth":"0","display":"flex","flexDirection":"column","gap":"3px","padding":"8px","background":"#0b0a12","border":"2px solid #000"}}, [
+                                    " ",
+                                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"8px","color":"#f2e9d8"}}, [
+                                        txt("", r(v, "P.n"), "")
+                                      ]),
+                                    " ",
+                                    el("span", {style: {"fontSize":"18px","lineHeight":"1","color":"#b3aac2"}}, [
+                                        txt("", r(v, "P.d"), "")
+                                      ]),
+                                    " "
+                                  ]),
+                                " ",
+                                el("button", {"type": "button", "onClick": r(v, "P.go"), style: css(cat("min-width: 78px; min-height: 48px; padding: 0 8px; background: ", r(v, "P.bg"), "; border: 3px solid #000; box-shadow: inset 0 -4px 0 rgba(0,0,0,.3), 2px 2px 0 #000; color: ", r(v, "P.fg"), "; font-family: 'VT323', monospace; font-size: 24px; line-height: 1; cursor: pointer;"))}, [
+                                    txt("", r(v, "P.label"), "")
+                                  ]),
+                                " "
+                              ]),
+                            " "
+                          ]),
+                        " ",
+                        el("div", {style: {"position":"relative","alignSelf":"flex-start","margin":"8px 0 0 -12px","padding":"8px 40px 8px 16px","background":"#b0601a","borderTop":"3px solid #ffb43a","borderBottom":"3px solid #ffb43a","clipPath":"polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%)","boxShadow":"0 3px 0 #000"}}, [
+                            el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"10px","color":"#f2e9d8","textShadow":"2px 2px 0 #000"}}, [
+                                "OFFERS"
+                              ])
+                          ]),
+                        " ",
+                        each(v, "offerRows", "P", (v) => [
+                            " ",
+                            el("div", {style: {"display":"flex","alignItems":"center","gap":"10px","padding":"6px 8px 6px 6px","background":"#2a1a08","border":"3px solid #000","boxShadow":"inset 0 0 0 2px #b0601a, 3px 3px 0 #000"}}, [
+                                " ",
+                                el("div", {style: {"position":"relative","width":"50px","height":"48px","flex":"none"}}, [
+                                    " ",
+                                    el("img", {"src": r(v, "P.icon"), "alt": "", style: {"position":"absolute","left":"0","top":"0","width":"40px","height":"40px","objectFit":"contain","imageRendering":"pixelated"}}, []),
+                                    " ",
+                                    el("span", {style: {"position":"absolute","right":"0","bottom":"0","fontFamily":"'Press Start 2P', monospace","fontSize":"10px","color":"#ff8a2b","textShadow":"2px 2px 0 #000"}}, [
+                                        txt("", r(v, "P.x"), "")
+                                      ]),
+                                    " "
+                                  ]),
+                                " ",
+                                el("div", {style: {"flex":"1","minWidth":"0","display":"flex","flexDirection":"column","gap":"3px","padding":"8px","background":"#0b0a12","border":"2px solid #000"}}, [
+                                    " ",
+                                    el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"8px","color":"#f2e9d8"}}, [
+                                        txt("", r(v, "P.n"), "")
+                                      ]),
+                                    " ",
+                                    el("span", {style: {"fontSize":"18px","lineHeight":"1","color":"#b3aac2"}}, [
+                                        txt("", r(v, "P.d"), "")
+                                      ]),
+                                    " "
+                                  ]),
+                                " ",
+                                el("button", {"type": "button", "onClick": r(v, "P.go"), style: css(cat("min-width: 78px; min-height: 48px; padding: 0 8px; background: ", r(v, "P.bg"), "; border: 3px solid #000; box-shadow: inset 0 -4px 0 rgba(0,0,0,.3), 2px 2px 0 #000; color: ", r(v, "P.fg"), "; font-family: 'VT323', monospace; font-size: 24px; line-height: 1; cursor: pointer;"))}, [
+                                    txt("", r(v, "P.label"), "")
+                                  ]),
+                                " "
+                              ]),
+                            " "
+                          ]),
+                        " ",
                         el("div", {style: {"position":"relative","alignSelf":"flex-start","margin":"8px 0 0 -12px","padding":"8px 40px 8px 16px","background":"#1f5a8a","borderTop":"3px solid #ffb43a","borderBottom":"3px solid #ffb43a","clipPath":"polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%)","boxShadow":"0 3px 0 #000"}}, [
                             el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"10px","color":"#f2e9d8","textShadow":"2px 2px 0 #000"}}, [
                                 "DIAMONDS"
