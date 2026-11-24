@@ -57,7 +57,7 @@ ALSO IN THE GAME
 - Calm mode: no screen shake, no hit pauses
 
 FAIR SHOP
-You can play the whole game without paying. The shop is optional: diamonds, permanent perks and bundles, no subscription. Every box shows what is inside before you open it. Real-money purchases are switched off for players under 18.
+The game is free to play. The shop is optional: diamonds, permanent perks and bundles, no subscription. Every box shows what is inside before you open it. Real-money purchases are switched off for players under 18.
 
 The game is in English.
 
@@ -113,7 +113,7 @@ AUSSERDEM
 - Ruhiger Modus: kein Wackeln, keine Treffer-Pausen
 
 FAIRER SHOP
-Du kannst das ganze Spiel ohne Geld durchspielen. Der Shop ist freiwillig: Diamanten, dauerhafte Perks und Bundles, kein Abo. Jede Box zeigt vor dem Öffnen, was drin ist. Echtgeld-Käufe sind für Spieler unter 18 ausgeschaltet.
+Das Spiel ist kostenlos. Der Shop ist freiwillig: Diamanten, dauerhafte Perks und Bundles, kein Abo. Jede Box zeigt vor dem Öffnen, was drin ist. Echtgeld-Käufe sind für Spieler unter 18 ausgeschaltet.
 
 Das Spiel ist auf Englisch.
 

@@ -959,14 +959,14 @@ class Component extends DCLogic {
     var isEur = !!(S && S.eur);
     if (S && !isEur && S.it && S.it.cost) v.sheetPrice = S.it.cost + ' ◆ · ≈ ' + eurOf(S.it.cost);
     if (isEur) {
-      v.sheetNote = 'Incl. VAT. Charged by the ' + STORE_NAME + '. Never needed to finish the game.';
+      v.sheetNote = 'Incl. VAT. Charged by the ' + STORE_NAME + '.';
       if (!S.ok && !S.done) { v.sheetBtnBg = '#3a3047'; v.sheetBtnFg = '#9b93ab'; }
       var c0 = v.sheetConfirm; v.sheetConfirm = function () { if (!S.ok) { self.toast('Please tick the box first.'); self.forceUpdate(); return; } c0(); };
     }
     v.sheetIsEur = isEur && !S.done; v.sheetOk = !!(S && S.ok); v.sheetOkMark = S && S.ok ? '✓' : ''; v.sheetOkBd = S && S.ok ? '#5be37a' : '#6b6178';
     v.sheetToggle = function () { if (S) { S.ok = !S.ok; self.forceUpdate(); } };
     v.shopEur = adult && !g.shopHidden; v.shopLocked = !v.shopEur;
-    v.shopLockText = adult ? 'You switched it off in Privacy & rights. Switch it back on there any time.' : 'Real-money purchases are off for players under 18. You can earn everything by playing, and diamonds you earn still work for Consumables below.';
+    v.shopLockText = adult ? 'You switched it off in Privacy & rights. Switch it back on there any time.' : 'Real-money purchases are off for players under 18. Diamonds you earn by playing still work for Consumables below.';
     var A = g.away, hm = function (s) { s = Math.floor(s); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + 'h ' + ('0' + m).slice(-2) + 'm' : m + 'm'; };
     v.awayOn = !!A && !A.done && !this.state.splash && !v.showAge;
     if (A && A.info) { v.awayTime = '–'; v.awayPct = '0%'; v.awayBarCol = '#6fd3ff'; v.awayCapText = 'No time away yet. Offline cap: ' + hm(A.cap) + '.'; v.awayCash = '$0'; v.awayLoot = '0'; v.awayBoss = 'Your crew gathers intel for the next heist while you are away.'; v.awayRate = 'Crew earns ' + money(this.offRate() * 3600) + ' per hour offline (50 % of live speed).'; v.awayBtn = 'CLOSE'; v.awayBtnBg = '#5be37a'; }

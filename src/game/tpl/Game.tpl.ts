@@ -2256,10 +2256,10 @@ export default function render(v: Vals) {
                     " ",
                     el("div", {style: {"display":"flex","flexDirection":"column","gap":"6px","padding":"10px","background":"#17141f","border":"2px solid #3a3047"}}, [
                         el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"8px","lineHeight":"1.5","color":"#ffd36a"}}, [
-                            "WHAT STAYS ON YOUR PHONE"
+                            "WHAT WE STORE"
                           ]),
                         el("span", {style: {"fontSize":"19px","lineHeight":"1.1","color":"#f2e9d8","textWrap":"pretty"}}, [
-                            "Your save game and your age group. Nothing leaves your phone unless you join the leaderboard."
+                            "Your save game and your age group. When you are online, a copy of your save game is kept on our EU server under an anonymous ID, so your progress is not lost."
                           ])
                       ]),
                     " ",
@@ -2268,7 +2268,7 @@ export default function render(v: Vals) {
                             "WHAT WE NEVER DO"
                           ]),
                         el("span", {style: {"fontSize":"19px","lineHeight":"1.1","color":"#f2e9d8","textWrap":"pretty"}}, [
-                            "No ads. No tracking. No analytics. No data sold or shared. No account needed to play."
+                            "No ads. No tracking. No analytics. No data sold or shared. No sign-up needed to play."
                           ])
                       ]),
                     " ",
@@ -2286,7 +2286,7 @@ export default function render(v: Vals) {
                             "BUYING THINGS"
                           ]),
                         el("span", {style: {"fontSize":"19px","lineHeight":"1.1","color":"#f2e9d8","textWrap":"pretty"}}, [
-                            "Optional and never needed to finish. No loot boxes, no timers on offers. Real-money shop only for players 18+. Every diamond price shows its euro value. Paid items you get right away end your 14-day right to cancel, we always ask first."
+                            "Optional. No loot boxes, no timers on offers. Real-money shop only for players 18+. Every diamond price shows its euro value. Paid items you get right away end your 14-day right to cancel, we always ask first."
                           ])
                       ]),
                     " ",
@@ -2307,7 +2307,7 @@ export default function render(v: Vals) {
                             "CONTACT"
                           ]),
                         el("span", {style: {"fontSize":"19px","lineHeight":"1.1","color":"#f2e9d8","textWrap":"pretty"}}, [
-                            "Publisher, address and privacy contact: see Imprint in the store listing."
+                            "Sarpen Digital, owner Bedri Sarpen, Sülzhaynerstr. 10, 12059 Berlin, Germany. contact@rhythmus.app. Privacy policy: hustle-heights.vercel.app/privacy.html"
                           ])
                       ]),
                     " "
@@ -2345,7 +2345,7 @@ export default function render(v: Vals) {
                     " ",
                     el("div", {style: {"padding":"8px 10px","background":"#0f1a14","border":"2px solid #2c8a45"}}, [
                         el("span", {style: {"fontSize":"19px","lineHeight":"1.05","color":"#c8f5d4"}}, [
-                            "Everything in the game can be earned by playing. You can finish the whole game without paying anything. Purchases only save time, they never add floors."
+                            "The shop is optional. Purchases speed up your progress and add permanent boosts. No subscription."
                           ])
                       ]),
                     " ",
@@ -3009,7 +3009,7 @@ export default function render(v: Vals) {
                   ]),
                 " ",
                 el("span", {style: {"position":"absolute","left":"0","right":"0","bottom":"34px","textAlign":"center","fontFamily":"'VT323', monospace","fontSize":"20px","color":"#b3aac2"}}, [
-                    "A real ending · free to finish · no ads"
+                    "A real ending · no ads"
                   ]),
                 " "
               ]),
@@ -3090,10 +3090,6 @@ export default function render(v: Vals) {
                 el("div", {"role": "dialog", "aria-label": "Founders Bundle", style: {"flex":"1","minHeight":"0","overflowY":"auto","display":"flex","flexDirection":"column","gap":"8px","padding":"10px","background":"#12324a","border":"3px solid #000","boxShadow":"inset 0 0 0 2px #2a6a90, 5px 5px 0 #000"}}, [
                     " ",
                     el("div", {style: {"display":"flex","flexDirection":"column","alignItems":"center","gap":"4px","padding":"8px","background":"#0b0a12","border":"2px solid #000"}}, [
-                        " ",
-                        el("span", {style: {"fontFamily":"'Press Start 2P', monospace","fontSize":"9px","color":"#ffd36a"}}, [
-                            "FOUNDERS SO FAR: 1,204"
-                          ]),
                         " ",
                         el("span", {style: {"fontSize":"20px","lineHeight":"1.05","color":"#ffd36a","textAlign":"center"}}, [
                             "The Founders Bundle gives you all of this:"
