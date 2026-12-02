@@ -51,7 +51,6 @@ The Kingpin waits at the top. Beat him, decode the Kingpin's Ledger and reach th
 
 ALSO IN THE GAME
 - Offline earnings for up to 8 hours
-- Cloud save across your devices
 - Leaderboard and the Hall of Kings (optional)
 - Chiptune music for each city plus a boss theme
 - Calm mode: no screen shake, no hit pauses
@@ -107,7 +106,6 @@ Ganz oben wartet der Kingpin. Besiege ihn, entschlüssle das Kingpin's Ledger un
 
 AUSSERDEM
 - Offline-Ertrag bis zu 8 Stunden
-- Spielstand in der Cloud, auf all deinen Geräten
 - Bestenliste und Hall of Kings (freiwillig)
 - Chiptune-Musik für jede Stadt und ein eigenes Boss-Thema
 - Ruhiger Modus: kein Wackeln, keine Treffer-Pausen
@@ -123,7 +121,7 @@ Erste Version. Danke fürs Spielen!
 ## Zu prüfen, bevor es in die Stores geht
 
 1. **„Jede Box zeigt, was drin ist“**: stimmt laut Prüfliste (fester Inhalt). Bitte im Spiel ansehen, ob der Inhalt wirklich vor dem Kauf auf dem Bildschirm steht.
-2. **„Spielstand in der Cloud“ und „Bestenliste“** brauchen den laufenden Server. Wenn das zum Start nicht sicher läuft, die Zeilen streichen.
+2. **„Bestenliste“** braucht den laufenden Server. (Die Zeile „Cloud save across your devices“ ist am 2.12.2026 gestrichen: jede Installation hat ein eigenes anonymes Konto, ein Gerätewechsel ist ohne Sign in with Apple nicht möglich.) Wenn das zum Start nicht sicher läuft, die Zeilen streichen.
 3. **„Echtgeld-Käufe unter 18 aus“**: so im Code. Die Altersfrage im Spiel fragt selbst; das ist keine Prüfung durch die Stores.
 4. **Juno** ist noch ein Platzhalter. Ändert sich der Name, auch hier ändern.
 5. **Kategorie**: Vorschlag Apple „Spiele › Simulation“, zweite Kategorie „Spiele › Casual“. Google „Simulation“.
