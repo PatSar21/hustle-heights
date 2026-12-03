@@ -54,6 +54,13 @@ describe('formulas', () => {
     expect(F.money(12345)).toBe('$12.3K');
     expect(F.money(2400000)).toBe('$2.40M');
     expect(F.money(3.5e12)).toBe('$3.50T');
+    // Past trillions: suffixes, never raw digits or "Infinity".
+    expect(F.money(1.4e23)).toBe('$140.00Sx');
+    expect(F.money(2e15)).toBe('$2.00Qa');
+    expect(F.money(999.999e12)).toBe('$1.00Qa');
+    expect(F.money(5e60)).toBe('$5.00e60');
+    expect(F.money(Infinity)).toBe('$∞');
+    expect(F.num(3.2e13)).toBe('32.0T');
     expect(F.num(1240)).toBe('1,240');
   });
 });

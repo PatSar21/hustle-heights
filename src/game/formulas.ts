@@ -72,11 +72,25 @@ export function vigenereDecrypt(cipher: string, key: string): string {
   return out;
 }
 
-/** Cash as shown in the game: $1,234 · $12.3K · $1.23M · $1.23B · $1.23T */
+/** Cash as shown in the game: $1,234 · $12.3K · $1.23M · $1.23B · $1.23T · $1.23Qa … */
+// Short scale suffixes past trillions; anything bigger (or not finite) never prints raw digits.
+const BIG = ['T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+function bigSuffix(n: number, digits: number): string | null {
+  if (!isFinite(n)) return '∞';
+  if (n < 1e12) return null;
+  const i = Math.floor(Math.log10(n) / 3) - 4; // 0 → T (1e12)
+  if (i < BIG.length) {
+    let v = n / Math.pow(10, 12 + 3 * i);
+    if (v >= 999.995 && i + 1 < BIG.length) return (v / 1000).toFixed(digits) + BIG[i + 1];
+    return v.toFixed(digits) + BIG[i];
+  }
+  return n.toExponential(2).replace('e+', 'e');
+}
+
 export function money(n: number): string {
   n = Math.floor(n);
-  // PORT: added T (trillions); the prototype showed e.g. $1234.56B in Skyline.
-  if (n >= 1e12) return '$' + (n / 1e12).toFixed(2) + 'T';
+  const big = bigSuffix(n, 2);
+  if (big) return '$' + big;
   if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
   if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
   if (n >= 1e4) return '$' + (n / 1e3).toFixed(1) + 'K';
@@ -86,6 +100,8 @@ export function money(n: number): string {
 /** Counts as shown in the game: 1,234 · 12.3K · 1.2M · 1.2B */
 export function num(n: number): string {
   n = Math.floor(n);
+  const big = bigSuffix(n, 1);
+  if (big) return big;
   // PORT: added B (billions) for very large counts.
   if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
   if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
